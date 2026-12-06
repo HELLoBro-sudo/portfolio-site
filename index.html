@@ -131,6 +131,7 @@
       <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-6 text-sm font-medium">
         <a href="#case-studies" class="text-neutral-700 dark:text-neutral-300 hover:text-supreme dark:hover:text-supreme transition-colors">Case Studies</a>
         <a href="#live-lab" class="text-neutral-700 dark:text-neutral-300 hover:text-supreme dark:hover:text-supreme transition-colors">JS &amp; WCAG Lab</a>
+        <a href="#arcade" class="text-neutral-700 dark:text-neutral-300 hover:text-supreme dark:hover:text-supreme transition-colors">React Arcade</a>
         <a href="#experience" class="text-neutral-700 dark:text-neutral-300 hover:text-supreme dark:hover:text-supreme transition-colors">Experience</a>
         <a href="#contact" class="text-neutral-700 dark:text-neutral-300 hover:text-supreme dark:hover:text-supreme transition-colors">Contact</a>
       </nav>
@@ -170,6 +171,7 @@
       <div class="px-4 py-3 flex flex-col gap-2 text-sm font-medium">
         <a href="#case-studies" class="mobile-nav-link py-2 border-b border-neutral-100 dark:border-neutral-800">Case Studies</a>
         <a href="#live-lab" class="mobile-nav-link py-2 border-b border-neutral-100 dark:border-neutral-800">JS &amp; WCAG Lab</a>
+        <a href="#arcade" class="mobile-nav-link py-2 border-b border-neutral-100 dark:border-neutral-800">React Arcade</a>
         <a href="#experience" class="mobile-nav-link py-2 border-b border-neutral-100 dark:border-neutral-800">Experience</a>
         <a href="#contact" class="mobile-nav-link py-2">Contact</a>
       </div>
@@ -576,6 +578,25 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- React.js Basketball Arcade: Court Chomp -->
+    <section id="arcade" class="border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0A0A0A]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-supreme font-semibold mb-2">02B // REACT 18 MINI-DEMO</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Court Chomp — React Basketball Arcade</h2>
+          </div>
+          <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 self-start md:self-auto">
+            React 18 Hooks · Zero Build Step
+          </span>
+        </div>
+
+        <div id="court-chomp-root" class="border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#121212] p-4 sm:p-6">
+          <p class="font-mono text-xs text-neutral-500">Loading React 18 Court Chomp...</p>
         </div>
       </div>
     </section>
@@ -1354,6 +1375,532 @@
         formStatus.classList.remove('hidden');
         contactForm.reset();
       });
+    })();
+  </script>
+
+  <!-- React 18 Production UMD (Zero-Build GitHub Pages Demo) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      if (!window.React || !window.ReactDOM) return;
+
+      const { createElement: h, useState, useEffect, useRef, useCallback } = React;
+
+      // 15x15 symmetrical basketball court maze
+      // 1 = wall, 2 = mini-basketball pellet, 3 = Fast Break trophy power-up, 0 = empty court
+      const INITIAL_MAZE = [
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,3,2,2,2,2,2,1,2,2,2,2,2,3,1],
+        [1,2,1,1,2,1,2,1,2,1,2,1,1,2,1],
+        [1,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
+        [1,2,1,1,2,1,1,0,1,1,2,1,1,2,1],
+        [1,2,2,2,2,2,0,0,0,2,2,2,2,2,1],
+        [1,1,1,2,1,0,0,0,0,0,1,2,1,1,1],
+        [1,0,0,2,0,0,0,0,0,0,0,2,0,0,1],
+        [1,1,1,2,1,0,1,1,1,0,1,2,1,1,1],
+        [1,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
+        [1,2,1,1,2,1,2,1,2,1,2,1,1,2,1],
+        [1,2,2,1,2,2,2,0,2,2,2,1,2,2,1],
+        [1,1,2,1,2,1,1,1,1,1,2,1,2,1,1],
+        [1,3,2,2,2,2,2,2,2,2,2,2,2,3,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      ];
+
+      const DIRS = {
+        UP:    { x: 0, y: -1, deg: -90 },
+        DOWN:  { x: 0, y: 1,  deg: 90 },
+        LEFT:  { x: -1, y: 0, deg: 180 },
+        RIGHT: { x: 1, y: 0,  deg: 0 },
+      };
+
+      const INITIAL_PLAYER = { x: 7, y: 11, dir: 'RIGHT' };
+      const INITIAL_DEFENDERS = [
+        { id: 'd1', x: 7, y: 6, dir: 'LEFT',  color: '#2563EB', homeX: 7, homeY: 6 },
+        { id: 'd2', x: 6, y: 7, dir: 'UP',    color: '#059669', homeX: 6, homeY: 7 },
+        { id: 'd3', x: 8, y: 7, dir: 'RIGHT', color: '#7C3AED', homeX: 8, homeY: 7 },
+      ];
+
+      function cloneMaze() {
+        return INITIAL_MAZE.map((row) => row.slice());
+      }
+
+      function countPellets(grid) {
+        let total = 0;
+        for (let y = 0; y < grid.length; y++) {
+          for (let x = 0; x < grid[y].length; x++) {
+            if (grid[y][x] === 2 || grid[y][x] === 3) total++;
+          }
+        }
+        return total;
+      }
+
+      // Lightweight Web Audio API retro sound effects
+      function playTone(enabled, freq, duration, type) {
+        if (!enabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!window.__courtAudioCtx) window.__courtAudioCtx = new AudioCtx();
+          const ctx = window.__courtAudioCtx;
+          if (ctx.state === 'suspended') ctx.resume();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'square';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.04, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch {
+          // Ignore audio errors if blocked by browser policy
+        }
+      }
+
+      function GameHUD(props) {
+        return h(
+          'div',
+          { className: 'flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-4 mb-5' },
+          h(
+            'div',
+            { className: 'flex flex-wrap items-center gap-4 sm:gap-6' },
+            h('div', null,
+              h('span', { className: 'block font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400' }, 'SCORE'),
+              h('span', { className: 'font-mono text-lg font-bold text-neutral-950 dark:text-white' }, String(props.score))
+            ),
+            h('div', null,
+              h('span', { className: 'block font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400' }, 'BEST'),
+              h('span', { className: 'font-mono text-lg font-bold text-supreme' }, String(props.highScore))
+            ),
+            h('div', null,
+              h('span', { className: 'block font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400' }, 'QUARTER'),
+              h('span', { className: 'font-mono text-lg font-bold' }, `Q${props.level}`)
+            ),
+            h('div', null,
+              h('span', { className: 'block font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400' }, 'BALLS LEFT'),
+              h('span', { className: 'font-mono text-sm font-semibold' }, '🏀'.repeat(Math.max(0, props.lives)) || '0')
+            )
+          ),
+          h(
+            'div',
+            { className: 'flex flex-wrap items-center gap-2' },
+            h(
+              'button',
+              {
+                type: 'button',
+                onClick: props.onStartOrPause,
+                className: 'bg-supreme text-white px-4 py-2 font-mono text-xs uppercase tracking-wider font-semibold hover:bg-supreme-dark transition-colors',
+              },
+              props.status === 'playing'
+                ? 'Pause'
+                : props.status === 'paused'
+                  ? 'Resume'
+                  : props.status === 'idle'
+                    ? 'Tip-Off (Start)'
+                    : 'Play Again'
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                onClick: props.onReset,
+                className: 'border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] px-3 py-2 font-mono text-xs uppercase tracking-wider hover:border-neutral-900 dark:hover:border-white transition-colors',
+              },
+              'Reset'
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                onClick: props.onToggleSound,
+                'aria-pressed': String(props.soundOn),
+                className: 'border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] px-3 py-2 font-mono text-xs uppercase tracking-wider hover:border-neutral-900 dark:hover:border-white transition-colors',
+              },
+              props.soundOn ? 'SFX: ON' : 'SFX: OFF'
+            )
+          )
+        );
+      }
+
+      function TouchDPad(props) {
+        const btnCls =
+          'w-12 h-11 border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#181818] font-mono text-base font-bold active:bg-supreme active:text-white transition-colors flex items-center justify-center select-none';
+        return h(
+          'div',
+          { className: 'flex flex-col items-center gap-1.5 mt-4', role: 'group', 'aria-label': 'Game direction controls' },
+          h('button', { type: 'button', className: btnCls, 'aria-label': 'Move Up', onClick: () => props.onDir('UP') }, '↑'),
+          h(
+            'div',
+            { className: 'flex items-center gap-1.5' },
+            h('button', { type: 'button', className: btnCls, 'aria-label': 'Move Left', onClick: () => props.onDir('LEFT') }, '←'),
+            h('button', { type: 'button', className: btnCls, 'aria-label': 'Move Down', onClick: () => props.onDir('DOWN') }, '↓'),
+            h('button', { type: 'button', className: btnCls, 'aria-label': 'Move Right', onClick: () => props.onDir('RIGHT') }, '→')
+          )
+        );
+      }
+
+      function CourtMaze(props) {
+        const { maze, player, defenders, powerTicks, tickParity, status } = props;
+        const isPower = powerTicks > 0;
+
+        return h(
+          'div',
+          {
+            className: 'relative mx-auto w-full max-w-[420px] aspect-square border-2 border-neutral-900 dark:border-neutral-300 bg-amber-50 dark:bg-[#161310] select-none overflow-hidden',
+            style: {
+              display: 'grid',
+              gridTemplateColumns: 'repeat(15, minmax(0, 1fr))',
+              gridTemplateRows: 'repeat(15, minmax(0, 1fr))',
+            },
+          },
+          maze.map((row, y) =>
+            row.map((cell, x) => {
+              const isPlayer = player.x === x && player.y === y;
+              const defender = defenders.find((d) => d.x === x && d.y === y);
+
+              let content = null;
+              if (isPlayer) {
+                content = h(
+                  'span',
+                  {
+                    className: 'inline-flex items-center justify-center w-[82%] h-[82%] rounded-full bg-orange-500 border border-neutral-950 text-[10px] sm:text-xs font-black leading-none transition-transform',
+                    style: { transform: `rotate(${DIRS[player.dir].deg}deg)` },
+                    title: 'Player Basketball',
+                  },
+                  tickParity ? '◔' : '●'
+                );
+              } else if (defender) {
+                content = h(
+                  'span',
+                  {
+                    className: 'inline-flex items-center justify-center w-[80%] h-[80%] rounded-t-full text-white font-mono text-[9px] sm:text-[10px] font-bold',
+                    style: { backgroundColor: isPower ? '#0284C7' : defender.color },
+                    title: isPower ? 'Vulnerable Defender (Steal for +200!)' : 'Rival Defender',
+                  },
+                  isPower ? '!' : 'D'
+                );
+              } else if (cell === 2) {
+                content = h('span', {
+                  className: 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-orange-500 border border-orange-800/60',
+                  'aria-hidden': 'true',
+                });
+              } else if (cell === 3) {
+                content = h(
+                  'span',
+                  { className: 'text-xs sm:text-sm leading-none animate-pulse', 'aria-hidden': 'true' },
+                  '🏆'
+                );
+              }
+
+              const wallCls =
+                cell === 1
+                  ? 'bg-neutral-900 dark:bg-neutral-800 border border-supreme/35'
+                  : 'border border-amber-900/10 dark:border-white/5 flex items-center justify-center';
+
+              return h('div', { key: `${x}-${y}`, className: wallCls }, content);
+            })
+          ),
+          status !== 'playing' &&
+            h(
+              'div',
+              { className: 'absolute inset-0 bg-black/70 backdrop-blur-[1px] flex flex-col items-center justify-center text-center p-4' },
+              h('p', { className: 'font-mono text-xs uppercase tracking-widest text-supreme font-bold mb-1' },
+                status === 'idle' ? 'READY FOR TIP-OFF' : status === 'paused' ? 'TIMEOUT' : status === 'won' ? 'QUARTER CLEARED!' : 'SHOT CLOCK EXPIRED'
+              ),
+              h('p', { className: 'text-white font-extrabold text-xl mb-3' },
+                status === 'idle' ? 'COURT CHOMP' : status === 'paused' ? 'Game Paused' : status === 'won' ? 'You Cleared the Court!' : 'Game Over'
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  onClick: props.onOverlayAction,
+                  className: 'bg-supreme text-white px-5 py-2.5 font-mono text-xs uppercase tracking-wider font-semibold hover:bg-supreme-dark transition-colors',
+                },
+                status === 'paused' ? 'Resume Game' : status === 'idle' ? 'Start Game' : 'Play Again'
+              )
+            )
+        );
+      }
+
+      function CourtChompApp() {
+        const [maze, setMaze] = useState(cloneMaze);
+        const [player, setPlayer] = useState(INITIAL_PLAYER);
+        const [defenders, setDefenders] = useState(INITIAL_DEFENDERS);
+        const [score, setScore] = useState(0);
+        const [highScore, setHighScore] = useState(() => Number(localStorage.getItem('ja-court-chomp-best') || 0));
+        const [lives, setLives] = useState(3);
+        const [level, setLevel] = useState(1);
+        const [status, setStatus] = useState('idle'); // idle | playing | paused | won | gameover
+        const [powerTicks, setPowerTicks] = useState(0);
+        const [tickParity, setTickParity] = useState(false);
+        const [soundOn, setSoundOn] = useState(false);
+        const [bannerMsg, setBannerMsg] = useState('Use Arrow Keys, WASD, or the mobile D-pad to collect basketballs and avoid defenders.');
+
+        const queuedDirRef = useRef('RIGHT');
+        const stateRef = useRef({});
+        stateRef.current = { maze, player, defenders, score, highScore, lives, level, status, powerTicks, soundOn };
+
+        const updateBest = useCallback((nextScore) => {
+          setHighScore((prev) => {
+            const best = Math.max(prev, nextScore);
+            localStorage.setItem('ja-court-chomp-best', String(best));
+            return best;
+          });
+        }, []);
+
+        const resetGame = useCallback((autoPlay) => {
+          const freshMaze = cloneMaze();
+          setMaze(freshMaze);
+          setPlayer(INITIAL_PLAYER);
+          setDefenders(INITIAL_DEFENDERS);
+          queuedDirRef.current = 'RIGHT';
+          setScore(0);
+          setLives(3);
+          setLevel(1);
+          setPowerTicks(0);
+          setStatus(autoPlay ? 'playing' : 'idle');
+          setBannerMsg(autoPlay ? 'Tip-off! Collect every basketball on the court.' : 'Game reset. Press Tip-Off to play.');
+        }, []);
+
+        const handleStartOrPause = useCallback(() => {
+          const cur = stateRef.current.status;
+          if (cur === 'idle') {
+            setStatus('playing');
+            setBannerMsg('Tip-off! Collect basketballs and grab corner trophies for Fast Break steals.');
+            playTone(stateRef.current.soundOn, 520, 0.12, 'triangle');
+          } else if (cur === 'playing') {
+            setStatus('paused');
+            setBannerMsg('Timeout called — game paused.');
+          } else if (cur === 'paused') {
+            setStatus('playing');
+            setBannerMsg('Back in play!');
+          } else {
+            resetGame(true);
+          }
+        }, [resetGame]);
+
+        const setDirection = useCallback((dir) => {
+          queuedDirRef.current = dir;
+          if (stateRef.current.status === 'idle') {
+            setStatus('playing');
+          }
+        }, []);
+
+        // Keyboard controls
+        useEffect(() => {
+          const keyMap = {
+            ArrowUp: 'UP', w: 'UP', W: 'UP',
+            ArrowDown: 'DOWN', s: 'DOWN', S: 'DOWN',
+            ArrowLeft: 'LEFT', a: 'LEFT', A: 'LEFT',
+            ArrowRight: 'RIGHT', d: 'RIGHT', D: 'RIGHT',
+          };
+          function onKeyDown(e) {
+            const mapped = keyMap[e.key];
+            if (mapped) {
+              if (stateRef.current.status === 'playing') e.preventDefault();
+              queuedDirRef.current = mapped;
+            } else if ((e.key === 'p' || e.key === 'P') && (stateRef.current.status === 'playing' || stateRef.current.status === 'paused')) {
+              handleStartOrPause();
+            }
+          }
+          window.addEventListener('keydown', onKeyDown);
+          return () => window.removeEventListener('keydown', onKeyDown);
+        }, [handleStartOrPause]);
+
+        // Fixed-tick game loop
+        useEffect(() => {
+          if (status !== 'playing') return;
+          const speedMs = Math.max(105, 165 - (level - 1) * 12);
+
+          const timer = setInterval(() => {
+            const s = stateRef.current;
+            const grid = s.maze.map((r) => r.slice());
+            let nextDir = s.player.dir;
+            const q = queuedDirRef.current;
+            const tryQ = DIRS[q];
+            if (grid[s.player.y + tryQ.y]?.[s.player.x + tryQ.x] !== 1) {
+              nextDir = q;
+            }
+
+            const step = DIRS[nextDir];
+            const candX = s.player.x + step.x;
+            const candY = s.player.y + step.y;
+            const px = grid[candY]?.[candX] !== 1 ? candX : s.player.x;
+            const py = grid[candY]?.[candX] !== 1 ? candY : s.player.y;
+
+            let nextScore = s.score;
+            let nextPower = Math.max(0, s.powerTicks - 1);
+            const tile = grid[py][px];
+            if (tile === 2) {
+              grid[py][px] = 0;
+              nextScore += 10;
+              playTone(s.soundOn, 660, 0.04, 'sine');
+            } else if (tile === 3) {
+              grid[py][px] = 0;
+              nextScore += 50;
+              nextPower = 38;
+              setBannerMsg('FAST BREAK! Defenders are vulnerable for 6 seconds — steal for +200 pts!');
+              playTone(s.soundOn, 880, 0.14, 'triangle');
+            }
+
+            // Move defenders
+            const nextDefs = s.defenders.map((d) => {
+              const validDirs = Object.keys(DIRS).filter((k) => {
+                const dv = DIRS[k];
+                return grid[d.y + dv.y]?.[d.x + dv.x] !== 1;
+              });
+              let chosen = d.dir;
+              if (validDirs.length > 0) {
+                const opp = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' }[d.dir];
+                const nonBacktrack = validDirs.filter((k) => k !== opp);
+                const pool = nonBacktrack.length > 0 ? nonBacktrack : validDirs;
+                // Mild chase/flee bias
+                const sorted = pool.slice().sort((a, b) => {
+                  const da = Math.hypot(d.x + DIRS[a].x - px, d.y + DIRS[a].y - py);
+                  const db = Math.hypot(d.x + DIRS[b].x - px, d.y + DIRS[b].y - py);
+                  return nextPower > 0 ? db - da : da - db;
+                });
+                chosen = Math.random() < 0.72 ? sorted[0] : pool[Math.floor(Math.random() * pool.length)];
+              }
+              const mv = DIRS[chosen];
+              return { ...d, x: d.x + mv.x, y: d.y + mv.y, dir: chosen };
+            });
+
+            // Collision check
+            let hitIndex = nextDefs.findIndex((d) => (d.x === px && d.y === py) || (d.x === s.player.x && d.y === s.player.y && px === s.defenders.find((od) => od.id === d.id)?.x && py === s.defenders.find((od) => od.id === d.id)?.y));
+            if (hitIndex !== -1) {
+              if (nextPower > 0) {
+                nextScore += 200;
+                const def = nextDefs[hitIndex];
+                nextDefs[hitIndex] = { ...def, x: def.homeX, y: def.homeY };
+                setBannerMsg('STEAL! +200 bonus points!');
+                playTone(s.soundOn, 980, 0.12, 'square');
+              } else {
+                const remainingLives = s.lives - 1;
+                playTone(s.soundOn, 180, 0.25, 'sawtooth');
+                setMaze(grid);
+                setScore(nextScore);
+                updateBest(nextScore);
+                setLives(remainingLives);
+                setPowerTicks(0);
+                if (remainingLives <= 0) {
+                  setStatus('gameover');
+                  setBannerMsg(`Game Over! Final score: ${nextScore}.`);
+                } else {
+                  setPlayer(INITIAL_PLAYER);
+                  setDefenders(INITIAL_DEFENDERS);
+                  queuedDirRef.current = 'RIGHT';
+                  setBannerMsg(`Turnover! ${remainingLives} ${remainingLives === 1 ? 'ball' : 'balls'} left.`);
+                }
+                return;
+              }
+            }
+
+            // Check win / quarter clear
+            if (countPellets(grid) === 0) {
+              const nextLv = s.level + 1;
+              playTone(s.soundOn, 1040, 0.22, 'triangle');
+              setMaze(cloneMaze());
+              setPlayer(INITIAL_PLAYER);
+              setDefenders(INITIAL_DEFENDERS);
+              queuedDirRef.current = 'RIGHT';
+              setScore(nextScore + 100);
+              updateBest(nextScore + 100);
+              setLevel(nextLv);
+              setPowerTicks(0);
+              setBannerMsg(`Quarter ${s.level} cleared! +100 bonus — starting Quarter ${nextLv}.`);
+              return;
+            }
+
+            setMaze(grid);
+            setPlayer({ x: px, y: py, dir: nextDir });
+            setDefenders(nextDefs);
+            setScore(nextScore);
+            updateBest(nextScore);
+            setPowerTicks(nextPower);
+            setTickParity((p) => !p);
+          }, speedMs);
+
+          return () => clearInterval(timer);
+        }, [status, level, updateBest]);
+
+        return h(
+          'div',
+          null,
+          h(GameHUD, {
+            score,
+            highScore,
+            level,
+            lives,
+            status,
+            soundOn,
+            onStartOrPause: handleStartOrPause,
+            onReset: () => resetGame(false),
+            onToggleSound: () => setSoundOn((prev) => !prev),
+          }),
+          h(
+            'div',
+            { className: 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-center' },
+            h(
+              'div',
+              { className: 'lg:col-span-7' },
+              h(CourtMaze, {
+                maze,
+                player,
+                defenders,
+                powerTicks,
+                tickParity,
+                status,
+                onOverlayAction: handleStartOrPause,
+              })
+            ),
+            h(
+              'div',
+              { className: 'lg:col-span-5 space-y-4' },
+              h(
+                'div',
+                { className: 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181818] p-4', 'aria-live': 'polite' },
+                h('p', { className: 'font-mono text-[11px] uppercase tracking-wider text-supreme font-semibold mb-1' },
+                  powerTicks > 0 ? `FAST BREAK ACTIVE (${Math.ceil(powerTicks * 0.16)}s)` : 'PLAY-BY-PLAY'
+                ),
+                h('p', { className: 'text-sm text-neutral-700 dark:text-neutral-300' }, bannerMsg)
+              ),
+              h(
+                'div',
+                { className: 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181818] p-4 text-xs space-y-1.5 text-neutral-600 dark:text-neutral-400' },
+                h('p', { className: 'font-mono uppercase tracking-wider text-neutral-900 dark:text-neutral-200 font-semibold mb-1' }, 'Scoring & Controls'),
+                h('p', null, '• Mini Basketballs: +10 pts · Corner Trophies: +50 pts + Fast Break'),
+                h('p', null, '• Stealing Vulnerable Defenders: +200 pts · Clearing Court: +100 pts'),
+                h('p', null, '• Desktop: Arrow Keys or WASD (P to pause) · Mobile: D-Pad below')
+              ),
+              h(TouchDPad, { onDir: setDirection }),
+              h(
+                'details',
+                { className: 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181818]' },
+                h('summary', { className: 'cursor-pointer px-3.5 py-2.5 font-mono text-xs font-medium text-neutral-700 dark:text-neutral-300 select-none' },
+                  'View React Hooks & State Architecture'
+                ),
+                h(
+                  'div',
+                  { className: 'px-3.5 pb-3.5 pt-1 text-xs text-neutral-600 dark:text-neutral-400 space-y-1.5 border-t border-neutral-100 dark:border-neutral-800' },
+                  h('p', null, '• Root component: CourtChompApp (React 18 UMD, zero build step).'),
+                  h('p', null, '• Hooks: useState (grid, entities, score, powerTicks), useEffect (fixed-tick loop & keyboard listener), useRef (buffered input & latest state), useCallback.'),
+                  h('p', null, '• Persistence: High score stored in localStorage under ja-court-chomp-best.')
+                )
+              )
+            )
+          )
+        );
+      }
+
+      const mountNode = document.getElementById('court-chomp-root');
+      if (mountNode) {
+        ReactDOM.createRoot(mountNode).render(h(CourtChompApp));
+      }
     })();
   </script>
 </body>
