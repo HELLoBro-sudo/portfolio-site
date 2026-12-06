@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>John J. Aryai — Web Developer | Minneapolis, MN</title>
+  <meta
+    name="description"
+    content="Portfolio of John J. Aryai, Web Developer in Minneapolis, MN. High-traffic landing pages, responsive HTML/CSS/JavaScript, WCAG 2.1 Level AA accessibility, SEO, GA4/GTM analytics, and e-commerce builds."
+  />
+  <meta property="og:title" content="John J. Aryai — Web Developer | Minneapolis, MN" />
+  <meta
+    property="og:description"
+    content="Swiss-grid web developer portfolio featuring YoungLA, BLVD Frames, GoPure, and Enough Soap Co. case studies plus an interactive Live JS & WCAG 2.1 AA Lab."
+  />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23DC2626'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-style='italic' font-weight='900' font-size='30' fill='%23FFFFFF'%3EJA%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Fonts: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Prevent theme flash before paint -->
+  <script>
+    (function () {
+      const saved = localStorage.getItem('ja-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            supreme: '#DC2626',
+            'supreme-dark': '#B91C1C',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+    /* High-contrast accessible focus ring */
+    :focus-visible {
+      outline: 2px solid #DC2626;
+      outline-offset: 2px;
+    }
+    /* Subtle Swiss architectural grid background */
+    .swiss-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .dark .swiss-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    }
+    /* WCAG Lab hero background (intentionally bright graphic to demonstrate scrim contrast fix) */
+    .wcag-bright-banner {
+      background-color: #d9ecff;
+      background-image:
+        radial-gradient(circle at 18% 25%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 45%),
+        radial-gradient(circle at 82% 72%, rgba(147, 197, 253, 0.9) 0%, rgba(191, 219, 254, 0) 52%),
+        linear-gradient(135deg, #f8fafc 0%, #bae6fd 50%, #e0f2fe 100%);
+    }
+    .wcag-scrim-active {
+      background-image:
+        linear-gradient(135deg, rgba(10, 10, 10, 0.78) 0%, rgba(10, 10, 10, 0.86) 100%),
+        linear-gradient(135deg, #f8fafc 0%, #bae6fd 50%, #e0f2fe 100%);
+    }
+    /* Prevent background scroll when modal is open */
+    body.modal-open {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-[#FAFAFA] text-[#111111] dark:bg-[#0A0A0A] dark:text-[#F5F5F5] font-sans antialiased selection:bg-supreme selection:text-white overflow-x-hidden">
+  <!-- Skip Link for Keyboard & Screen Reader Users -->
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-supreme focus:text-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
+  >
+    Skip to main content
+  </a>
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-40 bg-[#FAFAFA]/95 dark:bg-[#0A0A0A]/95 backdrop-blur border-b border-neutral-200 dark:border-neutral-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="inline-flex items-center gap-3 group" aria-label="John J. Aryai Home">
+        <span class="bg-supreme text-white font-black italic tracking-tight px-2.5 py-1 text-sm sm:text-base leading-none uppercase">
+          JOHN J. ARYAI
+        </span>
+        <span class="hidden md:inline-block font-mono text-xs text-neutral-600 dark:text-neutral-400">
+          WEB DEV · MINNEAPOLIS, MN
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="#case-studies" class="text-neutral-700 dark:text-neutral-300 hover:text-supreme dark:hover:text-supreme transition-colors">Case Studies</a>
+        <a href="#live-lab" class="text-neutral-700 dark:text-neutral-300 hover:text-supreme dark:hover:text-supreme transition-colors">JS &amp; WCAG Lab</a>
+        <a href="#experience" class="text-neutral-700 dark:text-neutral-300 hover:text-supreme dark:hover:text-supreme transition-colors">Experience</a>
+        <a href="#contact" class="text-neutral-700 dark:text-neutral-300 hover:text-supreme dark:hover:text-supreme transition-colors">Contact</a>
+      </nav>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="inline-flex items-center gap-1.5 border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#141414] px-3 py-1.5 font-mono text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-neutral-300 transition-colors"
+          aria-pressed="false"
+          aria-label="Toggle color theme"
+        >
+          <span id="theme-icon" aria-hidden="true">◐</span>
+          <span id="theme-label">Dark</span>
+        </button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="md:hidden inline-flex items-center justify-center border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#141414] px-3 py-1.5 font-mono text-xs font-medium text-neutral-800 dark:text-neutral-200"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Toggle navigation menu"
+        >
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav
+      id="mobile-nav"
+      aria-label="Mobile Navigation"
+      class="hidden md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111]"
+    >
+      <div class="px-4 py-3 flex flex-col gap-2 text-sm font-medium">
+        <a href="#case-studies" class="mobile-nav-link py-2 border-b border-neutral-100 dark:border-neutral-800">Case Studies</a>
+        <a href="#live-lab" class="mobile-nav-link py-2 border-b border-neutral-100 dark:border-neutral-800">JS &amp; WCAG Lab</a>
+        <a href="#experience" class="mobile-nav-link py-2 border-b border-neutral-100 dark:border-neutral-800">Experience</a>
+        <a href="#contact" class="mobile-nav-link py-2">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section id="top" class="swiss-grid-bg border-b border-neutral-200 dark:border-neutral-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-8">
+            <div class="inline-flex flex-wrap items-center gap-2 mb-6">
+              <span class="font-mono text-xs uppercase tracking-wider px-2.5 py-1 border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#141414] text-neutral-700 dark:text-neutral-300">
+                Robbinsdale / Minneapolis, MN
+              </span>
+              <span class="font-mono text-xs uppercase tracking-wider px-2.5 py-1 border border-supreme/40 bg-supreme/10 text-supreme font-semibold">
+                Available Onsite · Full-Time
+              </span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] text-neutral-950 dark:text-white mb-6">
+              Web Developer building fast, accessible experiences built for peak traffic.
+            </h1>
+
+            <p class="text-base sm:text-lg text-neutral-700 dark:text-neutral-300 max-w-2xl leading-relaxed mb-8">
+              I'm <strong>John J. Aryai</strong> — a Twin Cities web developer and lifelong NBA fan with hands-on experience shipping responsive HTML5/CSS3/JavaScript landing pages, Shopify &amp; CMS updates, GA4/GTM tracking, and high-traffic drop pages for brands scaling up to 75K concurrent visitors.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                href="#case-studies"
+                class="inline-flex items-center justify-center bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 px-5 py-3 text-sm font-semibold hover:bg-supreme dark:hover:bg-supreme dark:hover:text-white transition-colors"
+              >
+                Explore Case Studies
+              </a>
+              <a
+                href="#live-lab"
+                class="inline-flex items-center justify-center border border-neutral-900 dark:border-neutral-300 bg-white dark:bg-[#141414] text-neutral-950 dark:text-white px-5 py-3 text-sm font-semibold hover:border-supreme hover:text-supreme dark:hover:border-supreme dark:hover:text-supreme transition-colors"
+              >
+                Run Live JS &amp; WCAG Lab
+              </a>
+              <a
+                href="#contact"
+                class="inline-flex items-center justify-center px-4 py-3 font-mono text-xs uppercase tracking-wider text-neutral-700 dark:text-neutral-300 hover:text-supreme transition-colors underline underline-offset-4"
+              >
+                Get in Touch →
+              </a>
+            </div>
+          </div>
+
+          <!-- Swiss Spec Sheet Card -->
+          <aside class="lg:col-span-4 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5 sm:p-6">
+            <div class="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3 mb-4">
+              <span class="font-mono text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400">SPEC SHEET // 2026</span>
+              <span class="inline-block w-2.5 h-2.5 bg-supreme" aria-hidden="true"></span>
+            </div>
+            <dl class="space-y-3 text-sm">
+              <div class="flex justify-between gap-4 border-b border-neutral-100 dark:border-neutral-800/80 pb-2.5">
+                <dt class="font-mono text-xs text-neutral-500 dark:text-neutral-400">PEAK TRAFFIC QA</dt>
+                <dd class="font-semibold text-right">50K–75K concurrent</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-neutral-100 dark:border-neutral-800/80 pb-2.5">
+                <dt class="font-mono text-xs text-neutral-500 dark:text-neutral-400">ACCESSIBILITY</dt>
+                <dd class="font-semibold text-right">WCAG 2.1 Level AA</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-neutral-100 dark:border-neutral-800/80 pb-2.5">
+                <dt class="font-mono text-xs text-neutral-500 dark:text-neutral-400">CORE STACK</dt>
+                <dd class="font-semibold text-right">HTML5 · CSS3 · JS · CMS</dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-neutral-100 dark:border-neutral-800/80 pb-2.5">
+                <dt class="font-mono text-xs text-neutral-500 dark:text-neutral-400">CREDENTIALS</dt>
+                <dd class="font-semibold text-right">A.S. Tech · Google UX</dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="font-mono text-xs text-neutral-500 dark:text-neutral-400">ANALYTICS</dt>
+                <dd class="font-semibold text-right">GA4 · GTM · Optimizely</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Case Studies Section -->
+    <section id="case-studies" class="border-b border-neutral-200 dark:border-neutral-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-supreme font-semibold mb-2">01 // SELECTED WORK</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Case Studies</h2>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Filter case studies by category">
+            <button type="button" data-filter="all" aria-pressed="true" class="filter-btn px-3.5 py-2 font-mono text-xs uppercase tracking-wider border border-neutral-950 dark:border-white bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 font-semibold transition-colors">
+              All (4)
+            </button>
+            <button type="button" data-filter="drops" aria-pressed="false" class="filter-btn px-3.5 py-2 font-mono text-xs uppercase tracking-wider border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#141414] text-neutral-800 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-neutral-300 transition-colors">
+              High-Traffic Drops
+            </button>
+            <button type="button" data-filter="ecommerce" aria-pressed="false" class="filter-btn px-3.5 py-2 font-mono text-xs uppercase tracking-wider border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#141414] text-neutral-800 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-neutral-300 transition-colors">
+              E-Commerce &amp; CRO
+            </button>
+            <button type="button" data-filter="ux" aria-pressed="false" class="filter-btn px-3.5 py-2 font-mono text-xs uppercase tracking-wider border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#141414] text-neutral-800 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-neutral-300 transition-colors">
+              UX Research
+            </button>
+          </div>
+        </div>
+
+        <p id="filter-status" class="sr-only" aria-live="polite">Showing all 4 case studies.</p>
+
+        <!-- Case Study Cards Grid -->
+        <div id="case-studies-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Cards rendered cleanly in HTML for instant SEO/no-JS visibility & enhanced via JS -->
+          <article class="case-card group border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-6 flex flex-col justify-between hover:border-neutral-900 dark:hover:border-neutral-400 transition-colors" data-categories="drops ecommerce">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="font-mono text-xs uppercase tracking-wider text-supreme font-semibold">CASE 01 · 2021–2023</span>
+                <span class="font-mono text-xs px-2 py-0.5 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400">50K–75K Peak Users</span>
+              </div>
+              <h3 class="text-xl font-bold mb-2">YoungLA.com — High-Traffic Drop &amp; Navigation Architecture</h3>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-5">
+                Redesigned desktop and mobile navigation, engineered Flipdown.js drop pages, Klaviyo capture forms, custom HTML/CSS promo CTAs, Yotpo Rewards FAQ pages, and GTM/Optimizely/GA4 tracking across major product drops.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">HTML5/CSS3/JS</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Shopify Liquid</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Flipdown.js</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">GA4 / GTM</span>
+              </div>
+              <button
+                type="button"
+                data-case-id="youngla"
+                class="open-modal-btn w-full inline-flex items-center justify-between border border-neutral-900 dark:border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 transition-colors"
+              >
+                <span>Inspect Case Study</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="case-card group border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-6 flex flex-col justify-between hover:border-neutral-900 dark:hover:border-neutral-400 transition-colors" data-categories="drops ecommerce">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="font-mono text-xs uppercase tracking-wider text-supreme font-semibold">CASE 02 · 2023–2025</span>
+                <span class="font-mono text-xs px-2 py-0.5 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400">SaaS + Metafields</span>
+              </div>
+              <h3 class="text-xl font-bold mb-2">BLVD Frames — Virtual Try-On Integration &amp; Drop Timers</h3>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-5">
+                Freelance Web &amp; IT implementation integrating Fittingbox Virtual Try-On (VTO) SaaS via custom HTML/CSS/JS and Shopify Metafields, alongside Flipdown.js release countdowns, holiday pricing updates, and GA/GTM analytics.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Fittingbox VTO</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Shopify Metafields</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Custom JS</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">GA / GTM</span>
+              </div>
+              <button
+                type="button"
+                data-case-id="blvd"
+                class="open-modal-btn w-full inline-flex items-center justify-between border border-neutral-900 dark:border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 transition-colors"
+              >
+                <span>Inspect Case Study</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="case-card group border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-6 flex flex-col justify-between hover:border-neutral-900 dark:hover:border-neutral-400 transition-colors" data-categories="ecommerce">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="font-mono text-xs uppercase tracking-wider text-supreme font-semibold">CASE 03 · 2020–2021</span>
+                <span class="font-mono text-xs px-2 py-0.5 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400">Webflow + Stripe</span>
+              </div>
+              <h3 class="text-xl font-bold mb-2">GoPure.com — Responsive Landing Pages &amp; Custom Stripe Checkout</h3>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-5">
+                Built mobile-first conversion landing pages, long-form advertorials, and custom Stripe checkout flows using Webflow and hand-coded HTML, CSS, and JavaScript from approved creative briefs.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Webflow</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Stripe Checkout</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Responsive CSS</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">CRO</span>
+              </div>
+              <button
+                type="button"
+                data-case-id="gopure"
+                class="open-modal-btn w-full inline-flex items-center justify-between border border-neutral-900 dark:border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 transition-colors"
+              >
+                <span>Inspect Case Study</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="case-card group border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-6 flex flex-col justify-between hover:border-neutral-900 dark:hover:border-neutral-400 transition-colors" data-categories="ux ecommerce">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="font-mono text-xs uppercase tracking-wider text-supreme font-semibold">CASE 04 · UX RESEARCH</span>
+                <span class="font-mono text-xs px-2 py-0.5 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400">Google UX Cert</span>
+              </div>
+              <h3 class="text-xl font-bold mb-2">Enough Soap Co. — End-to-End UX Research &amp; Usability Study</h3>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-5">
+                Completed full UX design lifecycle for an artisan cold-process soap brand: competitive audits, user personas, affinity diagramming, moderated usability testing, and prioritized insight iterations.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Usability Study</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Affinity Mapping</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Personas</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Prototyping</span>
+              </div>
+              <button
+                type="button"
+                data-case-id="enoughsoap"
+                class="open-modal-btn w-full inline-flex items-center justify-between border border-neutral-900 dark:border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-neutral-950 transition-colors"
+              >
+                <span>Inspect Case Study</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live JS & WCAG 2.1 Level AA Engineering Lab -->
+    <section id="live-lab" class="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100/60 dark:bg-[#0E0E0E]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <div class="max-w-3xl mb-10">
+          <p class="font-mono text-xs uppercase tracking-widest text-supreme font-semibold mb-2">02 // INTERACTIVE ENGINEERING LAB</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">Live JS &amp; WCAG 2.1 AA Lab</h2>
+          <p class="text-sm sm:text-base text-neutral-700 dark:text-neutral-300">
+            Two hands-on browser demonstrations built in vanilla JavaScript and semantic HTML/CSS: resilient game-day API error handling and real-time WCAG 2.1 Level AA remediation.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <!-- LAB 01: Defensive fetch() Simulator -->
+          <div class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-4 mb-5">
+              <div>
+                <span class="font-mono text-xs text-supreme font-semibold">LAB 01 // DEFENSIVE FETCH()</span>
+                <h3 class="text-lg font-bold mt-0.5">HTTP Error &amp; Traffic-Spike Simulator</h3>
+              </div>
+              <span id="fetch-status-pill" class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400">
+                IDLE
+              </span>
+            </div>
+
+            <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-4 leading-relaxed">
+              In JavaScript, <code class="font-mono text-xs px-1 py-0.5 bg-neutral-100 dark:bg-neutral-800">fetch()</code> only rejects on network failures — <em>not</em> HTTP <code class="font-mono text-xs">404</code> or <code class="font-mono text-xs">503</code>. Click any scenario to see <code class="font-mono text-xs">if (!response.ok)</code> + <code class="font-mono text-xs">try/catch</code> gracefully render fallback UI.
+            </p>
+
+            <!-- Scenario Controls -->
+            <div class="grid grid-cols-2 gap-2 mb-5" role="group" aria-label="Simulate fetch HTTP responses">
+              <button type="button" data-scenario="200" class="fetch-sim-btn border border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#181818] px-3 py-2.5 text-left hover:border-neutral-900 dark:hover:border-white transition-colors">
+                <span class="block font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">200 OK</span>
+                <span class="block text-xs text-neutral-600 dark:text-neutral-400">Game Schedule JSON</span>
+              </button>
+              <button type="button" data-scenario="404" class="fetch-sim-btn border border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#181818] px-3 py-2.5 text-left hover:border-neutral-900 dark:hover:border-white transition-colors">
+                <span class="block font-mono text-xs font-semibold text-amber-700 dark:text-amber-400">404 NOT FOUND</span>
+                <span class="block text-xs text-neutral-600 dark:text-neutral-400">Missing Endpoint</span>
+              </button>
+              <button type="button" data-scenario="503" class="fetch-sim-btn border border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#181818] px-3 py-2.5 text-left hover:border-neutral-900 dark:hover:border-white transition-colors">
+                <span class="block font-mono text-xs font-semibold text-supreme">503 TRAFFIC SPIKE</span>
+                <span class="block text-xs text-neutral-600 dark:text-neutral-400">Game-Day Surge</span>
+              </button>
+              <button type="button" data-scenario="network" class="fetch-sim-btn border border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#181818] px-3 py-2.5 text-left hover:border-neutral-900 dark:hover:border-white transition-colors">
+                <span class="block font-mono text-xs font-semibold text-purple-700 dark:text-purple-400">NETWORK ERROR</span>
+                <span class="block text-xs text-neutral-600 dark:text-neutral-400">Offline / Timeout</span>
+              </button>
+            </div>
+
+            <!-- Live Output Region -->
+            <div
+              id="fetch-output"
+              aria-live="polite"
+              class="border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#0D0D0D] p-4 min-h-[144px] mb-4 flex flex-col justify-center"
+            >
+              <p class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                Select a response scenario above to inspect live defensive fetch() handling.
+              </p>
+            </div>
+
+            <!-- Code Pattern Reference -->
+            <details class="border border-neutral-200 dark:border-neutral-800">
+              <summary class="cursor-pointer px-3.5 py-2.5 font-mono text-xs font-medium bg-neutral-50 dark:bg-[#171717] text-neutral-700 dark:text-neutral-300 select-none">
+                View defensive fetch() pattern
+              </summary>
+              <pre class="p-3.5 text-[11px] leading-relaxed font-mono overflow-x-auto bg-neutral-950 text-neutral-100"><code>async function loadSchedule(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+    }
+    return await res.json();
+  } catch (err) {
+    renderFallbackUI(err.message); // aria-live="polite"
+  }
+}</code></pre>
+            </details>
+          </div>
+
+          <!-- LAB 02: Interactive WCAG 2.1 Level AA Toggle -->
+          <div class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-4 mb-5">
+              <div>
+                <span class="font-mono text-xs text-supreme font-semibold">LAB 02 // WCAG 2.1 LEVEL AA</span>
+                <h3 class="text-lg font-bold mt-0.5">Before / After Accessibility Toggle</h3>
+              </div>
+
+              <!-- Accessible Switch Control -->
+              <button
+                id="wcag-toggle"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                class="inline-flex items-center gap-2.5 border border-neutral-900 dark:border-neutral-300 px-3 py-1.5 font-mono text-xs font-semibold transition-colors"
+              >
+                <span id="wcag-mode-text">AFTER: AA PASS</span>
+                <span id="wcag-switch-track" class="w-9 h-5 bg-emerald-600 relative inline-flex items-center transition-colors" aria-hidden="true">
+                  <span id="wcag-switch-thumb" class="w-3.5 h-3.5 bg-white absolute right-0.5 transition-all"></span>
+                </span>
+              </button>
+            </div>
+
+            <!-- Live Preview Banner -->
+            <div
+              id="wcag-preview-box"
+              class="wcag-bright-banner wcag-scrim-active border border-neutral-300 dark:border-neutral-700 p-5 mb-4 transition-all"
+            >
+              <p id="wcag-eyebrow" class="font-mono text-[11px] uppercase tracking-widest text-emerald-300 font-semibold mb-1.5">
+                HOME GAME ALERT · TARGET CENTER
+              </p>
+              <h4 id="wcag-heading" class="text-xl font-extrabold text-white mb-2">
+                Get Game-Day Ticket Drop Alerts
+              </h4>
+              <p id="wcag-subcopy" class="text-sm text-neutral-100 mb-4">
+                Instant alerts for upcoming Minneapolis home games, giveaways, and arena door times.
+              </p>
+
+              <!-- Form inside WCAG preview -->
+              <form id="wcag-demo-form" novalidate class="space-y-2.5">
+                <div id="wcag-label-wrap">
+                  <label for="wcag-demo-email" class="block text-xs font-semibold text-white mb-1">
+                    Email address (required)
+                  </label>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="wcag-demo-email"
+                    type="email"
+                    placeholder="fan@example.com"
+                    autocomplete="email"
+                    class="flex-1 px-3 py-2 text-sm bg-white text-neutral-950 border border-neutral-300"
+                  />
+                  <!-- Accessible native button (shown in AFTER mode) -->
+                  <button
+                    id="wcag-good-btn"
+                    type="submit"
+                    class="px-4 py-2 text-sm font-semibold bg-supreme text-white hover:bg-supreme-dark transition-colors shrink-0"
+                  >
+                    Notify Me
+                  </button>
+                  <!-- Inaccessible fake div button (shown in BEFORE mode to demonstrate anti-pattern) -->
+                  <div
+                    id="wcag-bad-btn"
+                    class="hidden px-4 py-2 text-sm font-medium bg-sky-200 text-sky-50 cursor-pointer text-center shrink-0 select-none"
+                    title="Non-semantic div: unreachable by keyboard Tab"
+                  >
+                    Notify Me
+                  </div>
+                </div>
+                <p id="wcag-demo-feedback" aria-live="polite" class="font-mono text-xs text-emerald-300 min-h-[1rem]"></p>
+              </form>
+            </div>
+
+            <!-- Live POUR Audit Readout -->
+            <div class="border border-neutral-200 dark:border-neutral-800 divide-y divide-neutral-200 dark:divide-neutral-800 text-xs font-mono" aria-live="polite">
+              <div class="flex items-center justify-between gap-2 px-3 py-2">
+                <span class="text-neutral-700 dark:text-neutral-300">1.4.3 Contrast (Scrim Overlay)</span>
+                <span id="audit-contrast" class="font-semibold text-emerald-700 dark:text-emerald-400">PASS (~12.4:1)</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-3 py-2">
+                <span class="text-neutral-700 dark:text-neutral-300">3.3.2 Explicit &lt;label for&gt;</span>
+                <span id="audit-label" class="font-semibold text-emerald-700 dark:text-emerald-400">PASS (Bound)</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-3 py-2">
+                <span class="text-neutral-700 dark:text-neutral-300">4.1.2 Native &lt;button type="submit"&gt;</span>
+                <span id="audit-button" class="font-semibold text-emerald-700 dark:text-emerald-400">PASS (Keyboard OK)</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-3 py-2">
+                <span class="text-neutral-700 dark:text-neutral-300">2.4.7 Visible Focus State</span>
+                <span id="audit-focus" class="font-semibold text-emerald-700 dark:text-emerald-400">PASS (2px Ring)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience, Education & Technical Stack -->
+    <section id="experience" class="border-b border-neutral-200 dark:border-neutral-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <div class="mb-10">
+          <p class="font-mono text-xs uppercase tracking-widest text-supreme font-semibold mb-2">03 // BACKGROUND</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Experience, Skills &amp; Credentials</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Verified Timeline -->
+          <div class="lg:col-span-7 space-y-5">
+            <article class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5">
+              <div class="flex flex-wrap justify-between gap-2 mb-1">
+                <h3 class="font-bold text-base">Site Operations &amp; Independent Web Study</h3>
+                <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">2025 – Present</span>
+              </div>
+              <p class="font-mono text-xs text-supreme mb-2">Family Construction Company · Minneapolis, MN</p>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Relocated to the Twin Cities with family; supported site operations and project scheduling while continuing independent front-end, JavaScript, accessibility, and Git/Linux development study.
+              </p>
+            </article>
+
+            <article class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5">
+              <div class="flex flex-wrap justify-between gap-2 mb-1">
+                <h3 class="font-bold text-base">Freelance Web &amp; IT Consultant</h3>
+                <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">2023 – 2025</span>
+              </div>
+              <p class="font-mono text-xs text-supreme mb-2">Regiment &amp; Boulevard (blvdframes.com)</p>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Integrated Fittingbox Virtual Try-On (VTO) SaaS using custom HTML/CSS/JS and Shopify Metafields; built Flipdown.js drop timers, executed holiday pricing updates, and maintained GA/GTM tracking.
+              </p>
+            </article>
+
+            <article class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5">
+              <div class="flex flex-wrap justify-between gap-2 mb-1">
+                <h3 class="font-bold text-base">Web, Shopify &amp; Marketing Specialist</h3>
+                <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">Sept 2021 – Mar 2023</span>
+              </div>
+              <p class="font-mono text-xs text-supreme mb-2">YoungLA.com</p>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Redesigned desktop/mobile navigation menus, shipped Flipdown.js drop pages, Klaviyo signup forms, custom HTML/CSS promo CTAs, and Yotpo Rewards landing/FAQ pages; managed GTM/Optimizely/GA4 tags and monitored live drops scaling from 20K–30K to 50K–75K concurrent users.
+              </p>
+            </article>
+
+            <article class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5">
+              <div class="flex flex-wrap justify-between gap-2 mb-1">
+                <h3 class="font-bold text-base">Web Developer / CRO Specialist</h3>
+                <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">Nov 2020 – Sept 2021</span>
+              </div>
+              <p class="font-mono text-xs text-supreme mb-2">GoPure.com</p>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Built responsive landing pages, advertorials, and custom Stripe checkout flows using Webflow alongside hand-written HTML, CSS, and JavaScript.
+              </p>
+            </article>
+
+            <article class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5">
+              <div class="flex flex-wrap justify-between gap-2 mb-1">
+                <h3 class="font-bold text-base">E-Commerce &amp; Web Maintenance</h3>
+                <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">June 2017 – Oct 2020</span>
+              </div>
+              <p class="font-mono text-xs text-supreme mb-2">Integra Beauty &amp; Grizzly Griptape</p>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Handled ongoing Shopify store maintenance, cross-device QA checks, campaign launches, and Google/Meta Analytics implementation.
+              </p>
+            </article>
+          </div>
+
+          <!-- Skills & Education Column -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5 sm:p-6">
+              <h3 class="font-mono text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-4">Core Production Skills</h3>
+              <div class="flex flex-wrap gap-2 mb-6">
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">HTML5</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">CSS3</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">JavaScript (ES6+)</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">Responsive Design</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">WCAG 2.1 AA</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">SEO &amp; QA</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">GA4 &amp; GTM</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">WordPress</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">Webflow</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">Shopify Liquid</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">Git &amp; GitHub</span>
+                <span class="font-mono text-xs px-2.5 py-1 border border-neutral-300 dark:border-neutral-700">Linux / WSL</span>
+              </div>
+
+              <h3 class="font-mono text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-3">Familiarity &amp; Tooling</h3>
+              <div class="flex flex-wrap gap-2">
+                <span class="font-mono text-xs px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">React</span>
+                <span class="font-mono text-xs px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Next.js</span>
+                <span class="font-mono text-xs px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Tailwind CSS</span>
+                <span class="font-mono text-xs px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">PHP &amp; MySQL</span>
+                <span class="font-mono text-xs px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">REST APIs (JSON/XML)</span>
+                <span class="font-mono text-xs px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">VS Code / Neovim</span>
+                <span class="font-mono text-xs px-2.5 py-1 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Proxmox / UniFi</span>
+              </div>
+            </div>
+
+            <div class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5 sm:p-6">
+              <h3 class="font-mono text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-4">Education &amp; Certifications</h3>
+              <ul class="space-y-3.5 text-sm">
+                <li class="border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                  <p class="font-bold">A.S. in Computer &amp; Networking Technology</p>
+                  <p class="text-neutral-600 dark:text-neutral-400 text-xs mt-0.5">Pierce College — Built LAMP stack applications using PHP &amp; MySQL</p>
+                </li>
+                <li class="border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                  <p class="font-bold">Google UX Design Professional Certificate</p>
+                  <p class="text-neutral-600 dark:text-neutral-400 text-xs mt-0.5">Coursera — End-to-end UX research, accessibility &amp; usability testing</p>
+                </li>
+                <li>
+                  <p class="font-bold">Additional Industry Certifications</p>
+                  <p class="text-neutral-600 dark:text-neutral-400 text-xs mt-0.5">CompTIA A+ · Google Ads · Meta Blueprint · DigitalMarketer Labs</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="bg-[#FAFAFA] dark:bg-[#0A0A0A]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5">
+            <p class="font-mono text-xs uppercase tracking-widest text-supreme font-semibold mb-2">04 // CONTACT</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4">Let's build something reliable.</h2>
+            <p class="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed mb-6">
+              Based in Robbinsdale, MN and available for onsite full-time web development opportunities in the Minneapolis–Saint Paul area.
+            </p>
+
+            <div class="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-5 space-y-4">
+              <div>
+                <p class="font-mono text-xs text-neutral-500 dark:text-neutral-400 mb-1">EMAIL</p>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <a href="mailto:johnjayaryai@gmail.com" class="font-semibold text-sm hover:text-supreme transition-colors break-all">
+                    johnjayaryai@gmail.com
+                  </a>
+                  <button
+                    id="copy-email-btn"
+                    type="button"
+                    class="border border-neutral-300 dark:border-neutral-700 px-3 py-1 font-mono text-xs hover:border-neutral-900 dark:hover:border-white transition-colors"
+                  >
+                    Copy Email
+                  </button>
+                </div>
+                <p id="copy-email-status" aria-live="polite" class="font-mono text-xs text-emerald-700 dark:text-emerald-400 mt-1 min-h-[1rem]"></p>
+              </div>
+
+              <div class="border-t border-neutral-100 dark:border-neutral-800 pt-3">
+                <p class="font-mono text-xs text-neutral-500 dark:text-neutral-400 mb-1">PHONE</p>
+                <a href="tel:+18183978602" class="font-semibold text-sm hover:text-supreme transition-colors">(818) 397-8602</a>
+              </div>
+
+              <div class="border-t border-neutral-100 dark:border-neutral-800 pt-3 flex flex-wrap gap-4 font-mono text-xs">
+                <a href="https://www.linkedin.com/in/its-john-jay" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-supreme transition-colors">
+                  LinkedIn ↗
+                </a>
+                <a href="https://github.com/HELLoBro-sudo" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-supreme transition-colors">
+                  GitHub ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Validated Accessible Contact Form -->
+          <div class="lg:col-span-7 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] p-6">
+            <form id="contact-form" novalidate class="space-y-5">
+              <div>
+                <label for="contact-name" class="block text-sm font-semibold mb-1.5">
+                  Name <span class="text-supreme" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  aria-describedby="contact-name-error"
+                  class="w-full px-3.5 py-2.5 text-sm border border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#181818] text-neutral-950 dark:text-white"
+                  placeholder="Alex Rivera"
+                />
+                <p id="contact-name-error" role="alert" class="hidden font-mono text-xs text-supreme mt-1.5"></p>
+              </div>
+
+              <div>
+                <label for="contact-email" class="block text-sm font-semibold mb-1.5">
+                  Email <span class="text-supreme" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  aria-describedby="contact-email-error"
+                  class="w-full px-3.5 py-2.5 text-sm border border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#181818] text-neutral-950 dark:text-white"
+                  placeholder="alex@company.com"
+                />
+                <p id="contact-email-error" role="alert" class="hidden font-mono text-xs text-supreme mt-1.5"></p>
+              </div>
+
+              <div>
+                <label for="contact-message" class="block text-sm font-semibold mb-1.5">
+                  Message <span class="text-supreme" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows="4"
+                  required
+                  aria-describedby="contact-message-error"
+                  class="w-full px-3.5 py-2.5 text-sm border border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#181818] text-neutral-950 dark:text-white"
+                  placeholder="Tell me about the role or project..."
+                ></textarea>
+                <p id="contact-message-error" role="alert" class="hidden font-mono text-xs text-supreme mt-1.5"></p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  class="bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 px-6 py-3 text-sm font-semibold hover:bg-supreme dark:hover:bg-supreme dark:hover:text-white transition-colors"
+                >
+                  Validate &amp; Send Message
+                </button>
+                <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">Inline WCAG validation · No popups</span>
+              </div>
+
+              <div id="contact-form-status" aria-live="polite" class="hidden border p-4 text-sm"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0D0D0D]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-neutral-600 dark:text-neutral-400">
+      <p>© 2026 John J. Aryai · Robbinsdale, MN · MIT License</p>
+      <p>Built with semantic HTML5, Tailwind CSS &amp; Vanilla JS</p>
+    </div>
+  </footer>
+
+  <!-- Accessible Case Study Dialog Modal -->
+  <div
+    id="case-modal-backdrop"
+    class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs p-4 sm:p-6 overflow-y-auto flex items-center justify-center"
+  >
+    <div
+      id="case-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      class="w-full max-w-2xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#121212] p-6 sm:p-8 shadow-2xl relative my-auto"
+    >
+      <div class="flex items-start justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-4 mb-5">
+        <div>
+          <p id="modal-meta" class="font-mono text-xs uppercase tracking-wider text-supreme font-semibold mb-1"></p>
+          <h3 id="modal-title" class="text-xl sm:text-2xl font-extrabold tracking-tight"></h3>
+        </div>
+        <button
+          id="modal-close-btn"
+          type="button"
+          class="border border-neutral-300 dark:border-neutral-700 px-3 py-1.5 font-mono text-xs hover:border-neutral-900 dark:hover:border-white transition-colors shrink-0"
+          aria-label="Close case study dialog"
+        >
+          ESC ✕
+        </button>
+      </div>
+
+      <div id="modal-body" class="space-y-4 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed"></div>
+
+      <div class="mt-6 pt-4 border-t border-neutral-200 dark:border-neutral-800 flex justify-end">
+        <button
+          id="modal-done-btn"
+          type="button"
+          class="bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 px-5 py-2 text-sm font-semibold hover:bg-supreme dark:hover:bg-supreme dark:hover:text-white transition-colors"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. THEME TOGGLE (Light / Dark persisted in localStorage)
+         ===================================================================== */
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeLabel = document.getElementById('theme-label');
+
+      function syncThemeUI() {
+        const isDark = document.documentElement.classList.contains('dark');
+        themeBtn.setAttribute('aria-pressed', String(isDark));
+        themeLabel.textContent = isDark ? 'Light' : 'Dark';
+      }
+      syncThemeUI();
+
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('ja-theme', isDark ? 'dark' : 'light');
+        syncThemeUI();
+      });
+
+      /* =====================================================================
+         2. MOBILE NAVIGATION MENU
+         ===================================================================== */
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      mobileBtn.addEventListener('click', () => {
+        const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+        mobileBtn.setAttribute('aria-expanded', String(!expanded));
+        mobileNav.classList.toggle('hidden', expanded);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileBtn.setAttribute('aria-expanded', 'false');
+          mobileNav.classList.add('hidden');
+        });
+      });
+
+      /* =====================================================================
+         3. CASE STUDY FILTERING & ACCESSIBLE MODAL DIALOG
+         ===================================================================== */
+      const CASE_STUDIES = {
+        youngla: {
+          meta: 'CASE 01 // YOUNGLA.COM · SEPT 2021 – MAR 2023',
+          title: 'High-Traffic Drop Architecture, Navigation Redesign & Analytics QA',
+          context:
+            'YoungLA ran scheduled apparel releases where traffic surged from 20K–30K baseline sessions up to 50K–75K concurrent active users within minutes of launch.',
+          contributions: [
+            'Redesigned desktop and mobile navigation menus to streamline collection discovery on mobile devices.',
+            'Built Flipdown.js drop countdown pages, Klaviyo email/SMS capture forms, and custom HTML/CSS promotional discount CTAs.',
+            'Created dedicated Yotpo Rewards landing and FAQ pages aligned with brand design specs.',
+            'Configured and QA-checked Google Tag Manager (GTM), Optimizely, and GA4 event tags while monitoring live high-traffic drops.',
+          ],
+          stack: ['HTML5', 'CSS3', 'JavaScript', 'Shopify Liquid', 'Flipdown.js', 'Klaviyo', 'Yotpo', 'GA4 / GTM / Optimizely'],
+        },
+        blvd: {
+          meta: 'CASE 02 // BLVD FRAMES (BLVDFRAMES.COM) · 2023 – 2025',
+          title: 'Fittingbox Virtual Try-On Integration & Release Automation',
+          context:
+            'As Freelance Web & IT Consultant for Regiment & Boulevard, eyewear shoppers needed a seamless way to preview frames before purchasing without slowing down product pages.',
+          contributions: [
+            'Integrated the Fittingbox Virtual Try-On (VTO) SaaS widget using custom HTML, CSS, JavaScript, and Shopify Metafields so each SKU dynamically loaded its matching 3D frame asset.',
+            'Implemented Flipdown.js drop timers for scheduled eyewear releases and handled seasonal/holiday pricing updates.',
+            'Set up and verified Google Analytics and Google Tag Manager tracking for campaign attribution.',
+          ],
+          stack: ['HTML5', 'CSS3', 'JavaScript', 'Fittingbox VTO SaaS', 'Shopify Metafields', 'Flipdown.js', 'GA / GTM'],
+        },
+        gopure: {
+          meta: 'CASE 03 // GOPURE.COM · NOV 2020 – SEPT 2021',
+          title: 'Responsive Landing Pages, Advertorials & Custom Stripe Checkouts',
+          context:
+            'In a Web Developer / CRO Specialist role, paid acquisition traffic required fast-loading, mobile-responsive landing pages and friction-free checkout experiences.',
+          contributions: [
+            'Translated approved marketing designs into responsive landing pages and long-form advertorials using Webflow and custom HTML/CSS/JS.',
+            'Implemented custom Stripe checkout flows tailored to promotional bundles and campaign offers.',
+            'Performed cross-browser and mobile viewport QA to maintain crisp layout and conversion reliability.',
+          ],
+          stack: ['Webflow', 'HTML5', 'CSS3', 'JavaScript', 'Stripe Checkout', 'Responsive Layout', 'CRO'],
+        },
+        enoughsoap: {
+          meta: 'CASE 04 // ENOUGH SOAP CO. · GOOGLE UX DESIGN CERTIFICATE',
+          title: 'End-to-End UX Research, Affinity Mapping & Usability Study',
+          context:
+            'Completed as part of the Google UX Design Professional Certificate (Coursera), focusing on how shoppers evaluate ingredients, scents, and bundles for a cold-process artisan soap brand.',
+          contributions: [
+            'Conducted competitive audits, user interviews, and persona development to identify shopper friction points.',
+            'Synthesized findings via affinity diagrams and prioritized insight matrices to guide information architecture.',
+            'Ran moderated usability studies with structured note-taking spreadsheets and iterated designs based on real participant feedback.',
+          ],
+          stack: ['UX Research', 'Competitive Audit', 'Personas', 'Affinity Mapping', 'Usability Testing', 'Accessible Prototyping'],
+        },
+      };
+
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const caseCards = document.querySelectorAll('.case-card');
+      const filterStatus = document.getElementById('filter-status');
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.dataset.filter;
+          let visibleCount = 0;
+
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'filter-btn px-3.5 py-2 font-mono text-xs uppercase tracking-wider border border-neutral-950 dark:border-white bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 font-semibold transition-colors'
+              : 'filter-btn px-3.5 py-2 font-mono text-xs uppercase tracking-wider border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#141414] text-neutral-800 dark:text-neutral-200 hover:border-neutral-900 dark:hover:border-neutral-300 transition-colors';
+          });
+
+          caseCards.forEach((card) => {
+            const cats = (card.dataset.categories || '').split(' ');
+            const show = selected === 'all' || cats.includes(selected);
+            card.classList.toggle('hidden', !show);
+            if (show) visibleCount += 1;
+          });
+
+          filterStatus.textContent = `Showing ${visibleCount} case ${visibleCount === 1 ? 'study' : 'studies'}.`;
+        });
+      });
+
+      // Modal Dialog with Focus Trap & Escape Handling
+      const modalBackdrop = document.getElementById('case-modal-backdrop');
+      const modalEl = document.getElementById('case-modal');
+      const modalMeta = document.getElementById('modal-meta');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+      const modalDoneBtn = document.getElementById('modal-done-btn');
+      let lastFocusedEl = null;
+
+      function openModal(caseId, triggerEl) {
+        const data = CASE_STUDIES[caseId];
+        if (!data) return;
+
+        lastFocusedEl = triggerEl || document.activeElement;
+        modalMeta.textContent = data.meta;
+        modalTitle.textContent = data.title;
+
+        const bullets = data.contributions
+          .map((item) => `<li class="pl-1">${item}</li>`)
+          .join('');
+        const tags = data.stack
+          .map((t) => `<span class="font-mono text-[11px] px-2 py-0.5 border border-neutral-200 dark:border-neutral-700">${t}</span>`)
+          .join('');
+
+        modalBody.innerHTML = `
+          <div>
+            <h4 class="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Context</h4>
+            <p>${data.context}</p>
+          </div>
+          <div>
+            <h4 class="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">Key Technical Contributions</h4>
+            <ul class="list-disc pl-5 space-y-1.5">${bullets}</ul>
+          </div>
+          <div>
+            <h4 class="font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Tools &amp; Stack</h4>
+            <div class="flex flex-wrap gap-1.5">${tags}</div>
+          </div>
+        `;
+
+        modalBackdrop.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        modalCloseBtn.focus();
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+          lastFocusedEl.focus();
+        }
+      }
+
+      document.querySelectorAll('.open-modal-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(btn.dataset.caseId, btn));
+      });
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalDoneBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (modalBackdrop.classList.contains('hidden')) return;
+        if (e.key === 'Escape') {
+          closeModal();
+          return;
+        }
+        if (e.key === 'Tab') {
+          const focusables = modalEl.querySelectorAll('button, [href], input, textarea, [tabindex]:not([tabindex="-1"])');
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      /* =====================================================================
+         4. LAB 01: DEFENSIVE FETCH() SIMULATOR
+         ===================================================================== */
+      const fetchOutput = document.getElementById('fetch-output');
+      const fetchPill = document.getElementById('fetch-status-pill');
+
+      function mockFetch(scenario) {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            if (scenario === 'network') {
+              reject(new TypeError('Failed to fetch (simulated offline / DNS timeout)'));
+              return;
+            }
+            if (scenario === '200') {
+              resolve({
+                ok: true,
+                status: 200,
+                statusText: 'OK',
+                json: async () => ({
+                  arena: 'Target Center · Minneapolis, MN',
+                  event: 'Home Game Night · Doors Open 6:00 PM CT',
+                  tipoff: '7:00 PM CT',
+                  feedLatencyMs: 184,
+                }),
+              });
+              return;
+            }
+            if (scenario === '404') {
+              resolve({
+                ok: false,
+                status: 404,
+                statusText: 'Not Found',
+                json: async () => ({ error: 'Schedule resource not found' }),
+              });
+              return;
+            }
+            resolve({
+              ok: false,
+              status: 503,
+              statusText: 'Service Unavailable',
+              json: async () => ({ error: 'Origin rate-limited during traffic spike' }),
+            });
+          }, 260);
+        });
+      }
+
+      async function runFetchSimulation(scenario) {
+        fetchPill.textContent = 'LOADING...';
+        fetchPill.className = 'font-mono text-xs px-2.5 py-1 border border-neutral-400 text-neutral-600 dark:text-neutral-300';
+        fetchOutput.innerHTML = '<p class="font-mono text-xs text-neutral-500">Requesting /api/gameday-schedule...</p>';
+
+        try {
+          const response = await mockFetch(scenario);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status} ${response.statusText} — caught by explicit !response.ok guard`);
+          }
+          const data = await response.json();
+          fetchPill.textContent = '200 OK';
+          fetchPill.className = 'font-mono text-xs px-2.5 py-1 border border-emerald-600 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-semibold';
+          fetchOutput.innerHTML = `
+            <div class="space-y-1.5">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold">✓ JSON Parsed Safely (${data.feedLatencyMs}ms)</p>
+              <p class="font-bold text-sm text-neutral-950 dark:text-white">${data.event}</p>
+              <p class="text-xs text-neutral-600 dark:text-neutral-400">${data.arena} · Tip-off ${data.tipoff}</p>
+            </div>
+          `;
+        } catch (err) {
+          const label = scenario === 'network' ? 'NETWORK ERR' : `HTTP ${scenario}`;
+          fetchPill.textContent = label;
+          fetchPill.className = 'font-mono text-xs px-2.5 py-1 border border-supreme bg-supreme/10 text-supreme font-semibold';
+          fetchOutput.innerHTML = `
+            <div class="space-y-2">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-supreme font-semibold">⚠ Graceful Fallback UI Rendered</p>
+              <p class="text-xs text-neutral-700 dark:text-neutral-300"><strong>Handled Error:</strong> ${err.message}</p>
+              <p class="text-xs text-neutral-600 dark:text-neutral-400">User stays informed with cached schedule info instead of a blank screen or uncaught promise rejection.</p>
+            </div>
+          `;
+        }
+      }
+
+      document.querySelectorAll('.fetch-sim-btn').forEach((btn) => {
+        btn.addEventListener('click', () => runFetchSimulation(btn.dataset.scenario));
+      });
+
+      /* =====================================================================
+         5. LAB 02: INTERACTIVE WCAG 2.1 LEVEL AA BEFORE / AFTER TOGGLE
+         ===================================================================== */
+      const wcagToggle = document.getElementById('wcag-toggle');
+      const wcagModeText = document.getElementById('wcag-mode-text');
+      const wcagTrack = document.getElementById('wcag-switch-track');
+      const wcagThumb = document.getElementById('wcag-switch-thumb');
+      const wcagPreviewBox = document.getElementById('wcag-preview-box');
+      const wcagEyebrow = document.getElementById('wcag-eyebrow');
+      const wcagHeading = document.getElementById('wcag-heading');
+      const wcagSubcopy = document.getElementById('wcag-subcopy');
+      const wcagLabelWrap = document.getElementById('wcag-label-wrap');
+      const wcagGoodBtn = document.getElementById('wcag-good-btn');
+      const wcagBadBtn = document.getElementById('wcag-bad-btn');
+      const wcagDemoForm = document.getElementById('wcag-demo-form');
+      const wcagDemoEmail = document.getElementById('wcag-demo-email');
+      const wcagDemoFeedback = document.getElementById('wcag-demo-feedback');
+
+      const auditContrast = document.getElementById('audit-contrast');
+      const auditLabel = document.getElementById('audit-label');
+      const auditButton = document.getElementById('audit-button');
+      const auditFocus = document.getElementById('audit-focus');
+
+      let wcagFixed = true;
+
+      function renderWcagLab() {
+        wcagToggle.setAttribute('aria-checked', String(wcagFixed));
+        wcagDemoFeedback.textContent = '';
+
+        if (wcagFixed) {
+          wcagModeText.textContent = 'AFTER: AA PASS';
+          wcagTrack.className = 'w-9 h-5 bg-emerald-600 relative inline-flex items-center transition-colors';
+          wcagThumb.className = 'w-3.5 h-3.5 bg-white absolute right-0.5 transition-all';
+
+          wcagPreviewBox.classList.add('wcag-scrim-active');
+          wcagEyebrow.className = 'font-mono text-[11px] uppercase tracking-widest text-emerald-300 font-semibold mb-1.5';
+          wcagHeading.className = 'text-xl font-extrabold text-white mb-2';
+          wcagSubcopy.className = 'text-sm text-neutral-100 mb-4';
+          wcagLabelWrap.classList.remove('hidden');
+          wcagGoodBtn.classList.remove('hidden');
+          wcagBadBtn.classList.add('hidden');
+
+          auditContrast.textContent = 'PASS (~12.4:1)';
+          auditContrast.className = 'font-semibold text-emerald-700 dark:text-emerald-400';
+          auditLabel.textContent = 'PASS (Bound)';
+          auditLabel.className = 'font-semibold text-emerald-700 dark:text-emerald-400';
+          auditButton.textContent = 'PASS (Keyboard OK)';
+          auditButton.className = 'font-semibold text-emerald-700 dark:text-emerald-400';
+          auditFocus.textContent = 'PASS (2px Ring)';
+          auditFocus.className = 'font-semibold text-emerald-700 dark:text-emerald-400';
+        } else {
+          wcagModeText.textContent = 'BEFORE: FAILING';
+          wcagTrack.className = 'w-9 h-5 bg-supreme relative inline-flex items-center transition-colors';
+          wcagThumb.className = 'w-3.5 h-3.5 bg-white absolute left-0.5 transition-all';
+
+          wcagPreviewBox.classList.remove('wcag-scrim-active');
+          wcagEyebrow.className = 'font-mono text-[11px] uppercase tracking-widest text-white/90 mb-1.5';
+          wcagHeading.className = 'text-xl font-extrabold text-white/90 mb-2';
+          wcagSubcopy.className = 'text-sm text-white/85 mb-4';
+          wcagLabelWrap.classList.add('hidden');
+          wcagGoodBtn.classList.add('hidden');
+          wcagBadBtn.classList.remove('hidden');
+
+          auditContrast.textContent = 'FAIL (~1.8:1)';
+          auditContrast.className = 'font-semibold text-supreme';
+          auditLabel.textContent = 'FAIL (Placeholder Only)';
+          auditLabel.className = 'font-semibold text-supreme';
+          auditButton.textContent = 'FAIL (<div onclick>)';
+          auditButton.className = 'font-semibold text-supreme';
+          auditFocus.textContent = 'FAIL (No Keyboard Focus)';
+          auditFocus.className = 'font-semibold text-supreme';
+        }
+      }
+
+      wcagToggle.addEventListener('click', () => {
+        wcagFixed = !wcagFixed;
+        renderWcagLab();
+      });
+
+      wcagDemoForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = wcagDemoEmail.value.trim();
+        if (!val || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+          wcagDemoFeedback.textContent = 'Please enter a valid email address (e.g. fan@example.com).';
+          wcagDemoFeedback.className = 'font-mono text-xs text-amber-300 min-h-[1rem]';
+          wcagDemoEmail.focus();
+          return;
+        }
+        wcagDemoFeedback.textContent = `✓ Accessible form submitted for ${val} (demo only).`;
+        wcagDemoFeedback.className = 'font-mono text-xs text-emerald-300 min-h-[1rem]';
+        wcagDemoEmail.value = '';
+      });
+
+      wcagBadBtn.addEventListener('click', () => {
+        wcagDemoFeedback.textContent = 'Notice: this <div> cannot be reached with Tab or activated with Enter.';
+        wcagDemoFeedback.className = 'font-mono text-xs text-neutral-900 bg-white/80 px-2 py-1 min-h-[1rem]';
+      });
+
+      /* =====================================================================
+         6. COPY EMAIL BUTTON & ACCESSIBLE CONTACT FORM VALIDATION
+         ===================================================================== */
+      const copyEmailBtn = document.getElementById('copy-email-btn');
+      const copyEmailStatus = document.getElementById('copy-email-status');
+      const EMAIL = 'johnjayaryai@gmail.com';
+
+      copyEmailBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(EMAIL);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = EMAIL;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'absolute';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          copyEmailStatus.textContent = '✓ Copied johnjayaryai@gmail.com to clipboard.';
+          setTimeout(() => {
+            copyEmailStatus.textContent = '';
+          }, 4000);
+        } catch {
+          copyEmailStatus.textContent = 'Email: johnjayaryai@gmail.com';
+        }
+      });
+
+      const contactForm = document.getElementById('contact-form');
+      const nameInput = document.getElementById('contact-name');
+      const emailInput = document.getElementById('contact-email');
+      const msgInput = document.getElementById('contact-message');
+      const formStatus = document.getElementById('contact-form-status');
+
+      function setFieldError(input, errId, message) {
+        const errEl = document.getElementById(errId);
+        if (message) {
+          input.setAttribute('aria-invalid', 'true');
+          input.classList.add('border-supreme');
+          errEl.textContent = message;
+          errEl.classList.remove('hidden');
+        } else {
+          input.removeAttribute('aria-invalid');
+          input.classList.remove('border-supreme');
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+      }
+
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const message = msgInput.value.trim();
+
+        let firstInvalid = null;
+
+        if (name.length < 2) {
+          setFieldError(nameInput, 'contact-name-error', 'Please enter your name (at least 2 characters).');
+          firstInvalid = firstInvalid || nameInput;
+        } else {
+          setFieldError(nameInput, 'contact-name-error', '');
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setFieldError(emailInput, 'contact-email-error', 'Please enter a valid email address.');
+          firstInvalid = firstInvalid || emailInput;
+        } else {
+          setFieldError(emailInput, 'contact-email-error', '');
+        }
+
+        if (message.length < 10) {
+          setFieldError(msgInput, 'contact-message-error', 'Please include a short message (at least 10 characters).');
+          firstInvalid = firstInvalid || msgInput;
+        } else {
+          setFieldError(msgInput, 'contact-message-error', '');
+        }
+
+        if (firstInvalid) {
+          formStatus.classList.add('hidden');
+          firstInvalid.focus();
+          return;
+        }
+
+        const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+        const body = encodeURIComponent(`From: ${name} (${email})\n\n${message}`);
+        formStatus.className = 'border border-emerald-600/50 bg-emerald-600/10 text-emerald-900 dark:text-emerald-200 p-4 text-sm space-y-2';
+        formStatus.innerHTML = `
+          <p class="font-semibold">✓ Message validated and ready to send.</p>
+          <p class="text-xs">Since this site is hosted statically on GitHub Pages, click below to open your email client pre-filled, or use the Copy Email button:</p>
+          <a href="mailto:${EMAIL}?subject=${subject}&body=${body}" class="inline-block font-mono text-xs underline underline-offset-4 font-semibold">
+            Open pre-filled email to ${EMAIL} →
+          </a>
+        `;
+        formStatus.classList.remove('hidden');
+        contactForm.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
