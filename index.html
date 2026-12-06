@@ -1388,7 +1388,7 @@
 
       const { createElement: h, useState, useEffect, useRef, useCallback } = React;
 
-      // 15x15 symmetrical basketball court maze
+      // 15x15 symmetrical basketball court maze with left/right warp tunnel on row 7
       // 1 = wall, 2 = mini-basketball pellet, 3 = Fast Break trophy power-up, 0 = empty court
       const INITIAL_MAZE = [
         [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
@@ -1398,7 +1398,7 @@
         [1,2,1,1,2,1,1,0,1,1,2,1,1,2,1],
         [1,2,2,2,2,2,0,0,0,2,2,2,2,2,1],
         [1,1,1,2,1,0,0,0,0,0,1,2,1,1,1],
-        [1,0,0,2,0,0,0,0,0,0,0,2,0,0,1],
+        [0,0,0,2,0,0,0,0,0,0,0,2,0,0,0],
         [1,1,1,2,1,0,1,1,1,0,1,2,1,1,1],
         [1,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
         [1,2,1,1,2,1,2,1,2,1,2,1,1,2,1],
@@ -1408,19 +1408,14 @@
         [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
       ];
 
+      const GRID_SIZE = 15;
+      const TILE = 32; // 15 * 32 = 480px crisp internal canvas resolution
       const DIRS = {
-        UP:    { x: 0, y: -1, deg: -90 },
-        DOWN:  { x: 0, y: 1,  deg: 90 },
-        LEFT:  { x: -1, y: 0, deg: 180 },
-        RIGHT: { x: 1, y: 0,  deg: 0 },
+        UP:    { x: 0, y: -1, rad: -Math.PI / 2 },
+        DOWN:  { x: 0, y: 1,  rad: Math.PI / 2 },
+        LEFT:  { x: -1, y: 0, rad: Math.PI },
+        RIGHT: { x: 1, y: 0,  rad: 0 },
       };
-
-      const INITIAL_PLAYER = { x: 7, y: 11, dir: 'RIGHT' };
-      const INITIAL_DEFENDERS = [
-        { id: 'd1', x: 7, y: 6, dir: 'LEFT',  color: '#2563EB', homeX: 7, homeY: 6 },
-        { id: 'd2', x: 6, y: 7, dir: 'UP',    color: '#059669', homeX: 6, homeY: 7 },
-        { id: 'd3', x: 8, y: 7, dir: 'RIGHT', color: '#7C3AED', homeX: 8, homeY: 7 },
-      ];
 
       function cloneMaze() {
         return INITIAL_MAZE.map((row) => row.slice());
@@ -1436,6 +1431,23 @@
         return total;
       }
 
+      function createEngineState(level) {
+        return {
+          maze: cloneMaze(),
+          player: { x: 7, y: 11, dir: 'RIGHT', nextDir: 'RIGHT', moving: true },
+          defenders: [
+            { id: 'd1', x: 7, y: 6, dir: 'LEFT',  color: '#EF4444', homeX: 7, homeY: 6 },
+            { id: 'd2', x: 6, y: 7, dir: 'UP',    color: '#EC4899', homeX: 6, homeY: 7 },
+            { id: 'd3', x: 8, y: 7, dir: 'RIGHT', color: '#06B6D4', homeX: 8, homeY: 7 },
+          ],
+          powerTimer: 0,
+          readyTimer: 0.75,
+          mouthPhase: 0,
+          popups: [],
+          speed: 5.4 + Math.min(2.2, (level - 1) * 0.45),
+        };
+      }
+
       // Lightweight Web Audio API retro sound effects
       function playTone(enabled, freq, duration, type) {
         if (!enabled) return;
@@ -1449,7 +1461,7 @@
           const gain = ctx.createGain();
           osc.type = type || 'square';
           osc.frequency.setValueAtTime(freq, ctx.currentTime);
-          gain.gain.setValueAtTime(0.04, ctx.currentTime);
+          gain.gain.setValueAtTime(0.035, ctx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -1542,107 +1554,164 @@
         );
       }
 
-      function CourtMaze(props) {
-        const { maze, player, defenders, powerTicks, tickParity, status } = props;
-        const isPower = powerTicks > 0;
+      // Draw authentic 60fps Pac-Man court, chomping basketball, ghost defenders & popups
+      function drawCourtCanvas(ctx, eng, nowSec) {
+        const W = GRID_SIZE * TILE;
+        ctx.clearRect(0, 0, W, W);
 
-        return h(
-          'div',
-          {
-            className: 'relative mx-auto w-full max-w-[420px] aspect-square border-2 border-neutral-900 dark:border-neutral-300 bg-amber-50 dark:bg-[#161310] select-none overflow-hidden',
-            style: {
-              display: 'grid',
-              gridTemplateColumns: 'repeat(15, minmax(0, 1fr))',
-              gridTemplateRows: 'repeat(15, minmax(0, 1fr))',
-            },
-          },
-          maze.map((row, y) =>
-            row.map((cell, x) => {
-              const isPlayer = player.x === x && player.y === y;
-              const defender = defenders.find((d) => d.x === x && d.y === y);
+        // Deep arcade court background
+        ctx.fillStyle = '#070911';
+        ctx.fillRect(0, 0, W, W);
 
-              let content = null;
-              if (isPlayer) {
-                content = h(
-                  'span',
-                  {
-                    className: 'inline-flex items-center justify-center w-[82%] h-[82%] rounded-full bg-orange-500 border border-neutral-950 text-[10px] sm:text-xs font-black leading-none transition-transform',
-                    style: { transform: `rotate(${DIRS[player.dir].deg}deg)` },
-                    title: 'Player Basketball',
-                  },
-                  tickParity ? '◔' : '●'
-                );
-              } else if (defender) {
-                content = h(
-                  'span',
-                  {
-                    className: 'inline-flex items-center justify-center w-[80%] h-[80%] rounded-t-full text-white font-mono text-[9px] sm:text-[10px] font-bold',
-                    style: { backgroundColor: isPower ? '#0284C7' : defender.color },
-                    title: isPower ? 'Vulnerable Defender (Steal for +200!)' : 'Rival Defender',
-                  },
-                  isPower ? '!' : 'D'
-                );
-              } else if (cell === 2) {
-                content = h('span', {
-                  className: 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-orange-500 border border-orange-800/60',
-                  'aria-hidden': 'true',
-                });
-              } else if (cell === 3) {
-                content = h(
-                  'span',
-                  { className: 'text-xs sm:text-sm leading-none animate-pulse', 'aria-hidden': 'true' },
-                  '🏆'
-                );
-              }
+        // Subtle basketball center-court circle
+        ctx.save();
+        ctx.strokeStyle = 'rgba(220, 38, 38, 0.18)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(W / 2, W / 2, TILE * 1.45, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
 
-              const wallCls =
-                cell === 1
-                  ? 'bg-neutral-900 dark:bg-neutral-800 border border-supreme/35'
-                  : 'border border-amber-900/10 dark:border-white/5 flex items-center justify-center';
+        // Maze walls (classic rounded arcade blue double-border) & collectibles
+        for (let y = 0; y < GRID_SIZE; y++) {
+          for (let x = 0; x < GRID_SIZE; x++) {
+            const cell = eng.maze[y][x];
+            const px = x * TILE;
+            const py = y * TILE;
 
-              return h('div', { key: `${x}-${y}`, className: wallCls }, content);
-            })
-          ),
-          status !== 'playing' &&
-            h(
-              'div',
-              { className: 'absolute inset-0 bg-black/70 backdrop-blur-[1px] flex flex-col items-center justify-center text-center p-4' },
-              h('p', { className: 'font-mono text-xs uppercase tracking-widest text-supreme font-bold mb-1' },
-                status === 'idle' ? 'READY FOR TIP-OFF' : status === 'paused' ? 'TIMEOUT' : status === 'won' ? 'QUARTER CLEARED!' : 'SHOT CLOCK EXPIRED'
-              ),
-              h('p', { className: 'text-white font-extrabold text-xl mb-3' },
-                status === 'idle' ? 'COURT CHOMP' : status === 'paused' ? 'Game Paused' : status === 'won' ? 'You Cleared the Court!' : 'Game Over'
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  onClick: props.onOverlayAction,
-                  className: 'bg-supreme text-white px-5 py-2.5 font-mono text-xs uppercase tracking-wider font-semibold hover:bg-supreme-dark transition-colors',
-                },
-                status === 'paused' ? 'Resume Game' : status === 'idle' ? 'Start Game' : 'Play Again'
-              )
-            )
-        );
+            if (cell === 1) {
+              ctx.fillStyle = '#0F172A';
+              ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+              ctx.strokeStyle = '#2563EB';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
+            } else if (cell === 2) {
+              // Mini basketball pellet
+              const cx = px + TILE / 2;
+              const cy = py + TILE / 2;
+              ctx.fillStyle = '#F97316';
+              ctx.beginPath();
+              ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = '#431407';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(cx - 3.5, cy);
+              ctx.lineTo(cx + 3.5, cy);
+              ctx.stroke();
+            } else if (cell === 3) {
+              // Pulsing Fast Break power-up orb
+              const cx = px + TILE / 2;
+              const cy = py + TILE / 2;
+              const pulse = 7 + Math.sin(nowSec * 7) * 1.8;
+              ctx.fillStyle = '#FACC15';
+              ctx.beginPath();
+              ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = '#DC2626';
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Draw animated chomping basketball player
+        const pCx = (eng.player.x + 0.5) * TILE;
+        const pCy = (eng.player.y + 0.5) * TILE;
+        const radius = TILE * 0.42;
+        const mouth = (Math.sin(eng.mouthPhase) * 0.5 + 0.5) * 0.36; // 0 to ~0.36 rad
+        const rot = DIRS[eng.player.dir].rad;
+
+        ctx.save();
+        ctx.translate(pCx, pCy);
+        ctx.rotate(rot);
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, mouth, Math.PI * 2 - mouth);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        // Basketball seam arcs
+        ctx.beginPath();
+        ctx.arc(-radius * 0.35, 0, radius * 0.55, -0.9, 0.9);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw classic scalloped-bottom Pac-Man ghost defenders
+        const isPower = eng.powerTimer > 0;
+        const isFlash = isPower && eng.powerTimer < 2.0 && Math.floor(nowSec * 10) % 2 === 0;
+
+        eng.defenders.forEach((d) => {
+          const gx = (d.x + 0.5) * TILE;
+          const gy = (d.y + 0.5) * TILE;
+          const r = TILE * 0.4;
+          const bodyColor = isPower ? (isFlash ? '#F8FAFC' : '#1D4ED8') : d.color;
+
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.fillStyle = bodyColor;
+          ctx.beginPath();
+          ctx.arc(0, -2, r, Math.PI, 0, false);
+          ctx.lineTo(r, r - 1);
+          // 3 scalloped feet
+          ctx.lineTo(r * 0.5, r - 5);
+          ctx.lineTo(0, r - 1);
+          ctx.lineTo(-r * 0.5, r - 5);
+          ctx.lineTo(-r, r - 1);
+          ctx.closePath();
+          ctx.fill();
+
+          // Eyes looking in direction of travel
+          const dv = DIRS[d.dir];
+          const lookX = dv.x * 1.8;
+          const lookY = dv.y * 1.8;
+          [-4.2, 4.2].forEach((ex) => {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(ex, -3, 3.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = isPower ? '#EF4444' : '#0F172A';
+            ctx.beginPath();
+            ctx.arc(ex + lookX, -3 + lookY, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        });
+
+        // Floating score popups (+200 / +50)
+        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        eng.popups.forEach((pop) => {
+          ctx.fillStyle = `rgba(250, 204, 21, ${Math.max(0, pop.ttl)})`;
+          ctx.fillText(pop.text, (pop.x + 0.5) * TILE, (pop.y + 0.25) * TILE - (1 - pop.ttl) * 14);
+        });
+
+        // Arcade "READY!" banner during tip-off pause
+        if (eng.readyTimer > 0) {
+          ctx.fillStyle = '#FACC15';
+          ctx.font = 'bold 16px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('READY!', W / 2, 7.65 * TILE);
+        }
       }
 
       function CourtChompApp() {
-        const [maze, setMaze] = useState(cloneMaze);
-        const [player, setPlayer] = useState(INITIAL_PLAYER);
-        const [defenders, setDefenders] = useState(INITIAL_DEFENDERS);
         const [score, setScore] = useState(0);
         const [highScore, setHighScore] = useState(() => Number(localStorage.getItem('ja-court-chomp-best') || 0));
         const [lives, setLives] = useState(3);
         const [level, setLevel] = useState(1);
-        const [status, setStatus] = useState('idle'); // idle | playing | paused | won | gameover
-        const [powerTicks, setPowerTicks] = useState(0);
-        const [tickParity, setTickParity] = useState(false);
+        const [status, setStatus] = useState('idle'); // idle | playing | paused | gameover
+        const [powerSec, setPowerSec] = useState(0);
         const [soundOn, setSoundOn] = useState(false);
-        const [bannerMsg, setBannerMsg] = useState('Use Arrow Keys, WASD, or the mobile D-pad to collect basketballs and avoid defenders.');
+        const [bannerMsg, setBannerMsg] = useState('60fps Canvas Engine: Use Arrow Keys, WASD, or the mobile D-pad to collect basketballs.');
 
-        const queuedDirRef = useRef('RIGHT');
-        const stateRef = useRef({});
-        stateRef.current = { maze, player, defenders, score, highScore, lives, level, status, powerTicks, soundOn };
+        const canvasRef = useRef(null);
+        const engineRef = useRef(createEngineState(1));
+        const uiRef = useRef({ score: 0, lives: 3, level: 1, status: 'idle', soundOn: false });
+        uiRef.current = { score, lives, level, status, soundOn };
 
         const updateBest = useCallback((nextScore) => {
           setHighScore((prev) => {
@@ -1652,26 +1721,32 @@
           });
         }, []);
 
+        const renderFrame = useCallback((nowMs) => {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (ctx) drawCourtCanvas(ctx, engineRef.current, (nowMs || performance.now()) / 1000);
+        }, []);
+
         const resetGame = useCallback((autoPlay) => {
-          const freshMaze = cloneMaze();
-          setMaze(freshMaze);
-          setPlayer(INITIAL_PLAYER);
-          setDefenders(INITIAL_DEFENDERS);
-          queuedDirRef.current = 'RIGHT';
+          engineRef.current = createEngineState(1);
+          engineRef.current.readyTimer = autoPlay ? 0.75 : 0;
           setScore(0);
           setLives(3);
           setLevel(1);
-          setPowerTicks(0);
+          setPowerSec(0);
           setStatus(autoPlay ? 'playing' : 'idle');
           setBannerMsg(autoPlay ? 'Tip-off! Collect every basketball on the court.' : 'Game reset. Press Tip-Off to play.');
-        }, []);
+          renderFrame();
+        }, [renderFrame]);
 
         const handleStartOrPause = useCallback(() => {
-          const cur = stateRef.current.status;
+          const cur = uiRef.current.status;
           if (cur === 'idle') {
+            engineRef.current.readyTimer = 0.75;
             setStatus('playing');
-            setBannerMsg('Tip-off! Collect basketballs and grab corner trophies for Fast Break steals.');
-            playTone(stateRef.current.soundOn, 520, 0.12, 'triangle');
+            setBannerMsg('Tip-off! Grab corner power-ups for Fast Break steals.');
+            playTone(uiRef.current.soundOn, 520, 0.12, 'triangle');
           } else if (cur === 'playing') {
             setStatus('paused');
             setBannerMsg('Timeout called — game paused.');
@@ -1684,11 +1759,17 @@
         }, [resetGame]);
 
         const setDirection = useCallback((dir) => {
-          queuedDirRef.current = dir;
-          if (stateRef.current.status === 'idle') {
+          engineRef.current.player.nextDir = dir;
+          if (uiRef.current.status === 'idle') {
+            engineRef.current.readyTimer = 0.4;
             setStatus('playing');
           }
         }, []);
+
+        // Draw initial board on mount
+        useEffect(() => {
+          renderFrame();
+        }, [renderFrame]);
 
         // Keyboard controls
         useEffect(() => {
@@ -1701,9 +1782,9 @@
           function onKeyDown(e) {
             const mapped = keyMap[e.key];
             if (mapped) {
-              if (stateRef.current.status === 'playing') e.preventDefault();
-              queuedDirRef.current = mapped;
-            } else if ((e.key === 'p' || e.key === 'P') && (stateRef.current.status === 'playing' || stateRef.current.status === 'paused')) {
+              if (uiRef.current.status === 'playing') e.preventDefault();
+              engineRef.current.player.nextDir = mapped;
+            } else if ((e.key === 'p' || e.key === 'P') && (uiRef.current.status === 'playing' || uiRef.current.status === 'paused')) {
               handleStartOrPause();
             }
           }
@@ -1711,122 +1792,208 @@
           return () => window.removeEventListener('keydown', onKeyDown);
         }, [handleStartOrPause]);
 
-        // Fixed-tick game loop
+        // 60fps requestAnimationFrame game loop
         useEffect(() => {
           if (status !== 'playing') return;
-          const speedMs = Math.max(105, 165 - (level - 1) * 12);
+          let rafId = 0;
+          let lastTime = performance.now();
 
-          const timer = setInterval(() => {
-            const s = stateRef.current;
-            const grid = s.maze.map((r) => r.slice());
-            let nextDir = s.player.dir;
-            const q = queuedDirRef.current;
-            const tryQ = DIRS[q];
-            if (grid[s.player.y + tryQ.y]?.[s.player.x + tryQ.x] !== 1) {
-              nextDir = q;
-            }
+          function canMove(grid, cx, cy, dir) {
+            const d = DIRS[dir];
+            let nx = cx + d.x;
+            const ny = cy + d.y;
+            if (ny === 7 && (nx < 0 || nx >= GRID_SIZE)) return true; // warp tunnel
+            if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) return false;
+            return grid[ny][nx] !== 1;
+          }
 
-            const step = DIRS[nextDir];
-            const candX = s.player.x + step.x;
-            const candY = s.player.y + step.y;
-            const px = grid[candY]?.[candX] !== 1 ? candX : s.player.x;
-            const py = grid[candY]?.[candX] !== 1 ? candY : s.player.y;
+          function stepEntity(ent, dt, speed, grid, onCenter) {
+            const dist = speed * dt;
+            const d = DIRS[ent.dir];
+            const prevX = ent.x;
+            const prevY = ent.y;
+            ent.x += d.x * dist;
+            ent.y += d.y * dist;
 
-            let nextScore = s.score;
-            let nextPower = Math.max(0, s.powerTicks - 1);
-            const tile = grid[py][px];
-            if (tile === 2) {
-              grid[py][px] = 0;
-              nextScore += 10;
-              playTone(s.soundOn, 660, 0.04, 'sine');
-            } else if (tile === 3) {
-              grid[py][px] = 0;
-              nextScore += 50;
-              nextPower = 38;
-              setBannerMsg('FAST BREAK! Defenders are vulnerable for 6 seconds — steal for +200 pts!');
-              playTone(s.soundOn, 880, 0.14, 'triangle');
-            }
+            // Wraparound side tunnel on row 7
+            if (ent.x < -0.5) ent.x = GRID_SIZE - 0.5;
+            if (ent.x > GRID_SIZE - 0.5) ent.x = -0.5;
 
-            // Move defenders
-            const nextDefs = s.defenders.map((d) => {
-              const validDirs = Object.keys(DIRS).filter((k) => {
-                const dv = DIRS[k];
-                return grid[d.y + dv.y]?.[d.x + dv.x] !== 1;
-              });
-              let chosen = d.dir;
-              if (validDirs.length > 0) {
-                const opp = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' }[d.dir];
-                const nonBacktrack = validDirs.filter((k) => k !== opp);
-                const pool = nonBacktrack.length > 0 ? nonBacktrack : validDirs;
-                // Mild chase/flee bias
-                const sorted = pool.slice().sort((a, b) => {
-                  const da = Math.hypot(d.x + DIRS[a].x - px, d.y + DIRS[a].y - py);
-                  const db = Math.hypot(d.x + DIRS[b].x - px, d.y + DIRS[b].y - py);
-                  return nextPower > 0 ? db - da : da - db;
-                });
-                chosen = Math.random() < 0.72 ? sorted[0] : pool[Math.floor(Math.random() * pool.length)];
+            const cx = Math.round(ent.x);
+            const cy = Math.round(ent.y);
+            const crossedX = d.x !== 0 && ((prevX <= cx && ent.x >= cx) || (prevX >= cx && ent.x <= cx));
+            const crossedY = d.y !== 0 && ((prevY <= cy && ent.y >= cy) || (prevY >= cy && ent.y <= cy));
+
+            if (crossedX || crossedY || (d.x === 0 && d.y === 0)) {
+              const overshoot = crossedX ? Math.abs(ent.x - cx) : crossedY ? Math.abs(ent.y - cy) : 0;
+              ent.x = cx;
+              ent.y = cy;
+              const nextD = onCenter(cx, cy, grid);
+              if (nextD) ent.dir = nextD;
+              if (canMove(grid, cx, cy, ent.dir)) {
+                const nd = DIRS[ent.dir];
+                ent.x += nd.x * overshoot;
+                ent.y += nd.y * overshoot;
               }
-              const mv = DIRS[chosen];
-              return { ...d, x: d.x + mv.x, y: d.y + mv.y, dir: chosen };
-            });
-
-            // Collision check
-            let hitIndex = nextDefs.findIndex((d) => (d.x === px && d.y === py) || (d.x === s.player.x && d.y === s.player.y && px === s.defenders.find((od) => od.id === d.id)?.x && py === s.defenders.find((od) => od.id === d.id)?.y));
-            if (hitIndex !== -1) {
-              if (nextPower > 0) {
-                nextScore += 200;
-                const def = nextDefs[hitIndex];
-                nextDefs[hitIndex] = { ...def, x: def.homeX, y: def.homeY };
-                setBannerMsg('STEAL! +200 bonus points!');
-                playTone(s.soundOn, 980, 0.12, 'square');
-              } else {
-                const remainingLives = s.lives - 1;
-                playTone(s.soundOn, 180, 0.25, 'sawtooth');
-                setMaze(grid);
-                setScore(nextScore);
-                updateBest(nextScore);
-                setLives(remainingLives);
-                setPowerTicks(0);
-                if (remainingLives <= 0) {
-                  setStatus('gameover');
-                  setBannerMsg(`Game Over! Final score: ${nextScore}.`);
-                } else {
-                  setPlayer(INITIAL_PLAYER);
-                  setDefenders(INITIAL_DEFENDERS);
-                  queuedDirRef.current = 'RIGHT';
-                  setBannerMsg(`Turnover! ${remainingLives} ${remainingLives === 1 ? 'ball' : 'balls'} left.`);
-                }
-                return;
-              }
+            } else if (!canMove(grid, Math.round(prevX), Math.round(prevY), ent.dir)) {
+              ent.x = Math.round(prevX);
+              ent.y = Math.round(prevY);
             }
+          }
 
-            // Check win / quarter clear
-            if (countPellets(grid) === 0) {
-              const nextLv = s.level + 1;
-              playTone(s.soundOn, 1040, 0.22, 'triangle');
-              setMaze(cloneMaze());
-              setPlayer(INITIAL_PLAYER);
-              setDefenders(INITIAL_DEFENDERS);
-              queuedDirRef.current = 'RIGHT';
-              setScore(nextScore + 100);
-              updateBest(nextScore + 100);
-              setLevel(nextLv);
-              setPowerTicks(0);
-              setBannerMsg(`Quarter ${s.level} cleared! +100 bonus — starting Quarter ${nextLv}.`);
+          function tick(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            const eng = engineRef.current;
+            const ui = uiRef.current;
+
+            // Fade floating score popups
+            eng.popups = eng.popups
+              .map((p) => ({ ...p, ttl: p.ttl - dt * 1.15 }))
+              .filter((p) => p.ttl > 0);
+
+            if (eng.readyTimer > 0) {
+              eng.readyTimer = Math.max(0, eng.readyTimer - dt);
+              renderFrame(now);
+              rafId = requestAnimationFrame(tick);
               return;
             }
 
-            setMaze(grid);
-            setPlayer({ x: px, y: py, dir: nextDir });
-            setDefenders(nextDefs);
-            setScore(nextScore);
-            updateBest(nextScore);
-            setPowerTicks(nextPower);
-            setTickParity((p) => !p);
-          }, speedMs);
+            // Advance mouth chomp animation
+            eng.mouthPhase += dt * 18;
 
-          return () => clearInterval(timer);
-        }, [status, level, updateBest]);
+            // Power-up countdown
+            if (eng.powerTimer > 0) {
+              eng.powerTimer = Math.max(0, eng.powerTimer - dt);
+              setPowerSec(Math.ceil(eng.powerTimer));
+            } else if (powerSec > 0) {
+              setPowerSec(0);
+            }
+
+            // 1. Move Player smoothly with corner-turn input buffering
+            const p = eng.player;
+            if (p.nextDir !== p.dir) {
+              const opp = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' }[p.dir];
+              if (p.nextDir === opp) {
+                p.dir = p.nextDir;
+              } else {
+                const cx = Math.round(p.x);
+                const cy = Math.round(p.y);
+                if (Math.abs(p.x - cx) < 0.22 && Math.abs(p.y - cy) < 0.22 && canMove(eng.maze, cx, cy, p.nextDir)) {
+                  p.x = cx;
+                  p.y = cy;
+                  p.dir = p.nextDir;
+                }
+              }
+            }
+
+            if (canMove(eng.maze, Math.round(p.x), Math.round(p.y), p.dir)) {
+              stepEntity(p, dt, eng.speed, eng.maze, (cx, cy, grid) => {
+                if (canMove(grid, cx, cy, p.nextDir)) return p.nextDir;
+                return p.dir;
+              });
+            }
+
+            // Collect pellets at current tile
+            const tx = Math.max(0, Math.min(GRID_SIZE - 1, Math.round(p.x)));
+            const ty = Math.max(0, Math.min(GRID_SIZE - 1, Math.round(p.y)));
+            const tile = eng.maze[ty]?.[tx];
+            if (tile === 2) {
+              eng.maze[ty][tx] = 0;
+              ui.score += 10;
+              setScore(ui.score);
+              updateBest(ui.score);
+              playTone(ui.soundOn, 660, 0.04, 'sine');
+            } else if (tile === 3) {
+              eng.maze[ty][tx] = 0;
+              ui.score += 50;
+              eng.powerTimer = 6.5;
+              eng.popups.push({ x: tx, y: ty, text: '+50', ttl: 1 });
+              setScore(ui.score);
+              updateBest(ui.score);
+              setPowerSec(7);
+              setBannerMsg('FAST BREAK! Defenders are vulnerable — steal for +200 pts!');
+              playTone(ui.soundOn, 880, 0.14, 'triangle');
+            }
+
+            // 2. Move Ghost Defenders smoothly
+            const defSpeed = eng.powerTimer > 0 ? eng.speed * 0.62 : eng.speed * 0.84;
+            eng.defenders.forEach((d) => {
+              stepEntity(d, dt, defSpeed, eng.maze, (cx, cy, grid) => {
+                const valid = Object.keys(DIRS).filter((k) => canMove(grid, cx, cy, k));
+                if (valid.length === 0) return d.dir;
+                const opp = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' }[d.dir];
+                const nonBack = valid.filter((k) => k !== opp);
+                const pool = nonBack.length > 0 ? nonBack : valid;
+                const sorted = pool.slice().sort((a, b) => {
+                  const da = Math.hypot(cx + DIRS[a].x - p.x, cy + DIRS[a].y - p.y);
+                  const db = Math.hypot(cx + DIRS[b].x - p.x, cy + DIRS[b].y - p.y);
+                  return eng.powerTimer > 0 ? db - da : da - db;
+                });
+                return Math.random() < 0.75 ? sorted[0] : pool[Math.floor(Math.random() * pool.length)];
+              });
+            });
+
+            // 3. Collision detection (sub-tile distance)
+            for (let i = 0; i < eng.defenders.length; i++) {
+              const d = eng.defenders[i];
+              if (Math.hypot(d.x - p.x, d.y - p.y) < 0.62) {
+                if (eng.powerTimer > 0) {
+                  ui.score += 200;
+                  eng.popups.push({ x: d.x, y: d.y, text: '+200', ttl: 1 });
+                  d.x = d.homeX;
+                  d.y = d.homeY;
+                  setScore(ui.score);
+                  updateBest(ui.score);
+                  setBannerMsg('STEAL! +200 bonus points!');
+                  playTone(ui.soundOn, 980, 0.12, 'square');
+                } else {
+                  const nextLives = ui.lives - 1;
+                  setLives(nextLives);
+                  playTone(ui.soundOn, 180, 0.25, 'sawtooth');
+                  if (nextLives <= 0) {
+                    setStatus('gameover');
+                    setBannerMsg(`Game Over! Final score: ${ui.score}.`);
+                    renderFrame(now);
+                    return;
+                  }
+                  eng.player = { x: 7, y: 11, dir: 'RIGHT', nextDir: 'RIGHT', moving: true };
+                  eng.defenders.forEach((def) => {
+                    def.x = def.homeX;
+                    def.y = def.homeY;
+                  });
+                  eng.powerTimer = 0;
+                  eng.readyTimer = 0.85;
+                  setPowerSec(0);
+                  setBannerMsg(`Turnover! ${nextLives} ${nextLives === 1 ? 'ball' : 'balls'} left.`);
+                  renderFrame(now);
+                  rafId = requestAnimationFrame(tick);
+                  return;
+                }
+              }
+            }
+
+            // 4. Quarter cleared check
+            if (countPellets(eng.maze) === 0) {
+              const nextLv = ui.level + 1;
+              ui.score += 100;
+              setScore(ui.score);
+              updateBest(ui.score);
+              setLevel(nextLv);
+              setPowerSec(0);
+              engineRef.current = createEngineState(nextLv);
+              setBannerMsg(`Quarter ${ui.level} cleared! +100 bonus — starting Quarter ${nextLv}.`);
+              playTone(ui.soundOn, 1040, 0.22, 'triangle');
+            }
+
+            renderFrame(now);
+            rafId = requestAnimationFrame(tick);
+          }
+
+          rafId = requestAnimationFrame(tick);
+          return () => cancelAnimationFrame(rafId);
+        }, [status, updateBest, renderFrame]);
 
         return h(
           'div',
@@ -1848,15 +2015,37 @@
             h(
               'div',
               { className: 'lg:col-span-7' },
-              h(CourtMaze, {
-                maze,
-                player,
-                defenders,
-                powerTicks,
-                tickParity,
-                status,
-                onOverlayAction: handleStartOrPause,
-              })
+              h(
+                'div',
+                { className: 'relative mx-auto w-full max-w-[440px] aspect-square border-2 border-neutral-900 dark:border-neutral-300 bg-[#070911] overflow-hidden' },
+                h('canvas', {
+                  ref: canvasRef,
+                  width: GRID_SIZE * TILE,
+                  height: GRID_SIZE * TILE,
+                  className: 'w-full h-full block',
+                  'aria-label': 'Court Chomp 60fps Basketball Pac-Man Canvas',
+                }),
+                status !== 'playing' &&
+                  h(
+                    'div',
+                    { className: 'absolute inset-0 bg-black/70 backdrop-blur-[1px] flex flex-col items-center justify-center text-center p-4' },
+                    h('p', { className: 'font-mono text-xs uppercase tracking-widest text-supreme font-bold mb-1' },
+                      status === 'idle' ? 'READY FOR TIP-OFF' : status === 'paused' ? 'TIMEOUT' : 'SHOT CLOCK EXPIRED'
+                    ),
+                    h('p', { className: 'text-white font-extrabold text-xl mb-3' },
+                      status === 'idle' ? 'COURT CHOMP' : status === 'paused' ? 'Game Paused' : 'Game Over'
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        onClick: handleStartOrPause,
+                        className: 'bg-supreme text-white px-5 py-2.5 font-mono text-xs uppercase tracking-wider font-semibold hover:bg-supreme-dark transition-colors',
+                      },
+                      status === 'paused' ? 'Resume Game' : status === 'idle' ? 'Start Game' : 'Play Again'
+                    )
+                  )
+              )
             ),
             h(
               'div',
@@ -1865,7 +2054,7 @@
                 'div',
                 { className: 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181818] p-4', 'aria-live': 'polite' },
                 h('p', { className: 'font-mono text-[11px] uppercase tracking-wider text-supreme font-semibold mb-1' },
-                  powerTicks > 0 ? `FAST BREAK ACTIVE (${Math.ceil(powerTicks * 0.16)}s)` : 'PLAY-BY-PLAY'
+                  powerSec > 0 ? `FAST BREAK ACTIVE (${powerSec}s)` : 'PLAY-BY-PLAY'
                 ),
                 h('p', { className: 'text-sm text-neutral-700 dark:text-neutral-300' }, bannerMsg)
               ),
@@ -1873,8 +2062,8 @@
                 'div',
                 { className: 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181818] p-4 text-xs space-y-1.5 text-neutral-600 dark:text-neutral-400' },
                 h('p', { className: 'font-mono uppercase tracking-wider text-neutral-900 dark:text-neutral-200 font-semibold mb-1' }, 'Scoring & Controls'),
-                h('p', null, '• Mini Basketballs: +10 pts · Corner Trophies: +50 pts + Fast Break'),
-                h('p', null, '• Stealing Vulnerable Defenders: +200 pts · Clearing Court: +100 pts'),
+                h('p', null, '• Mini Basketballs: +10 pts · Corner Orbs: +50 pts + Fast Break'),
+                h('p', null, '• Stealing Ghost Defenders: +200 pts · Side Warp Tunnels enabled'),
                 h('p', null, '• Desktop: Arrow Keys or WASD (P to pause) · Mobile: D-Pad below')
               ),
               h(TouchDPad, { onDir: setDirection }),
@@ -1882,13 +2071,14 @@
                 'details',
                 { className: 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181818]' },
                 h('summary', { className: 'cursor-pointer px-3.5 py-2.5 font-mono text-xs font-medium text-neutral-700 dark:text-neutral-300 select-none' },
-                  'View React Hooks & State Architecture'
+                  'View React Hooks & 60fps Canvas Architecture'
                 ),
                 h(
                   'div',
                   { className: 'px-3.5 pb-3.5 pt-1 text-xs text-neutral-600 dark:text-neutral-400 space-y-1.5 border-t border-neutral-100 dark:border-neutral-800' },
                   h('p', null, '• Root component: CourtChompApp (React 18 UMD, zero build step).'),
-                  h('p', null, '• Hooks: useState (grid, entities, score, powerTicks), useEffect (fixed-tick loop & keyboard listener), useRef (buffered input & latest state), useCallback.'),
+                  h('p', null, '• 60fps Loop: requestAnimationFrame + delta-time entity interpolation on HTML5 <canvas> via useRef.'),
+                  h('p', null, '• Hooks: useState (HUD score, lives, level, status), useEffect (rAF loop & keyboard), useRef (60fps state), useCallback.'),
                   h('p', null, '• Persistence: High score stored in localStorage under ja-court-chomp-best.')
                 )
               )
