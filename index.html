@@ -1808,36 +1808,43 @@
           }
 
           function stepEntity(ent, dt, speed, grid, onCenter) {
-            const dist = speed * dt;
-            const d = DIRS[ent.dir];
-            const prevX = ent.x;
-            const prevY = ent.y;
-            ent.x += d.x * dist;
-            ent.y += d.y * dist;
+            let remainingDist = speed * dt;
+            let safety = 0;
 
-            // Wraparound side tunnel on row 7
-            if (ent.x < -0.5) ent.x = GRID_SIZE - 0.5;
-            if (ent.x > GRID_SIZE - 0.5) ent.x = -0.5;
+            while (remainingDist > 0.0001 && safety < 3) {
+              safety++;
+              const cx = Math.round(ent.x);
+              const cy = Math.round(ent.y);
+              const atCenter = Math.abs(ent.x - cx) < 0.001 && Math.abs(ent.y - cy) < 0.001;
 
-            const cx = Math.round(ent.x);
-            const cy = Math.round(ent.y);
-            const crossedX = d.x !== 0 && ((prevX <= cx && ent.x >= cx) || (prevX >= cx && ent.x <= cx));
-            const crossedY = d.y !== 0 && ((prevY <= cy && ent.y >= cy) || (prevY >= cy && ent.y <= cy));
-
-            if (crossedX || crossedY || (d.x === 0 && d.y === 0)) {
-              const overshoot = crossedX ? Math.abs(ent.x - cx) : crossedY ? Math.abs(ent.y - cy) : 0;
-              ent.x = cx;
-              ent.y = cy;
-              const nextD = onCenter(cx, cy, grid);
-              if (nextD) ent.dir = nextD;
-              if (canMove(grid, cx, cy, ent.dir)) {
-                const nd = DIRS[ent.dir];
-                ent.x += nd.x * overshoot;
-                ent.y += nd.y * overshoot;
+              if (atCenter) {
+                ent.x = cx;
+                ent.y = cy;
+                const chosen = onCenter(cx, cy, grid);
+                if (chosen) ent.dir = chosen;
+                if (!canMove(grid, cx, cy, ent.dir)) break;
               }
-            } else if (!canMove(grid, Math.round(prevX), Math.round(prevY), ent.dir)) {
-              ent.x = Math.round(prevX);
-              ent.y = Math.round(prevY);
+
+              const d = DIRS[ent.dir];
+              let targetX = ent.x;
+              let targetY = ent.y;
+              if (d.x > 0) targetX = Math.floor(ent.x + 0.0001) + 1;
+              else if (d.x < 0) targetX = Math.ceil(ent.x - 0.0001) - 1;
+              if (d.y > 0) targetY = Math.floor(ent.y + 0.0001) + 1;
+              else if (d.y < 0) targetY = Math.ceil(ent.y - 0.0001) - 1;
+
+              const distToTarget = Math.abs(targetX - ent.x) + Math.abs(targetY - ent.y);
+              if (remainingDist >= distToTarget) {
+                ent.x = targetX;
+                ent.y = targetY;
+                if (ent.x < 0) ent.x += GRID_SIZE;
+                else if (ent.x >= GRID_SIZE) ent.x -= GRID_SIZE;
+                remainingDist -= distToTarget;
+              } else {
+                ent.x += d.x * remainingDist;
+                ent.y += d.y * remainingDist;
+                remainingDist = 0;
+              }
             }
           }
 
@@ -1867,11 +1874,9 @@
             if (eng.powerTimer > 0) {
               eng.powerTimer = Math.max(0, eng.powerTimer - dt);
               setPowerSec(Math.ceil(eng.powerTimer));
-            } else if (powerSec > 0) {
-              setPowerSec(0);
             }
 
-            // 1. Move Player smoothly with corner-turn input buffering
+            // 1. Move Player smoothly with instant reverse & corner-turn buffering
             const p = eng.player;
             if (p.nextDir !== p.dir) {
               const opp = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' }[p.dir];
@@ -1880,7 +1885,7 @@
               } else {
                 const cx = Math.round(p.x);
                 const cy = Math.round(p.y);
-                if (Math.abs(p.x - cx) < 0.22 && Math.abs(p.y - cy) < 0.22 && canMove(eng.maze, cx, cy, p.nextDir)) {
+                if (Math.abs(p.x - cx) < 0.28 && Math.abs(p.y - cy) < 0.28 && canMove(eng.maze, cx, cy, p.nextDir)) {
                   p.x = cx;
                   p.y = cy;
                   p.dir = p.nextDir;
@@ -1888,12 +1893,10 @@
               }
             }
 
-            if (canMove(eng.maze, Math.round(p.x), Math.round(p.y), p.dir)) {
-              stepEntity(p, dt, eng.speed, eng.maze, (cx, cy, grid) => {
-                if (canMove(grid, cx, cy, p.nextDir)) return p.nextDir;
-                return p.dir;
-              });
-            }
+            stepEntity(p, dt, eng.speed, eng.maze, (cx, cy, grid) => {
+              if (canMove(grid, cx, cy, p.nextDir)) return p.nextDir;
+              return p.dir;
+            });
 
             // Collect pellets at current tile
             const tx = Math.max(0, Math.min(GRID_SIZE - 1, Math.round(p.x)));
