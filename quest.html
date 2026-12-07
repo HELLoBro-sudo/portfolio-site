@@ -662,6 +662,7 @@
           <p id="q-objective"></p>
         </div>
         <div class="helper-row">
+          <button type="button" class="icon-btn" id="read-aloud-btn" aria-pressed="false">🔊 Read Aloud</button>
           <button type="button" class="icon-btn" id="hint-btn">💡 Hint</button>
           <button type="button" class="icon-btn" id="solution-btn">🔑 Model Answer</button>
         </div>
@@ -1292,6 +1293,7 @@
     }
 
     function renderQuest() {
+      stopReading();
       const q = QUESTS[currentIdx];
       selectedChoice = null;
 
@@ -1469,6 +1471,53 @@
       renderSidebar();
       renderQuest();
     }
+
+    /* =====================================================================
+       READ ALOUD (WEB SPEECH API)
+       ===================================================================== */
+    let isReading = false;
+    const readAloudBtn = document.getElementById('read-aloud-btn');
+
+    function updateReadAloudBtn(active) {
+      isReading = active;
+      readAloudBtn.setAttribute('aria-pressed', String(active));
+      readAloudBtn.textContent = active ? '⏹ Stop Reading' : '🔊 Read Aloud';
+      readAloudBtn.style.borderColor = active ? 'var(--gold)' : '';
+    }
+
+    function stopReading() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (isReading) updateReadAloudBtn(false);
+    }
+
+    function toggleReadAloud() {
+      if (!('speechSynthesis' in window)) {
+        showToast('Read Aloud is not supported in this browser.');
+        return;
+      }
+      if (isReading) {
+        stopReading();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const titleText = document.getElementById('q-title').innerText.trim();
+      const lessonText = document.getElementById('q-lesson').innerText.trim();
+      const goalText = document.getElementById('q-objective').innerText.trim();
+      const fullText = `${titleText}. ${lessonText}. Quest Objective: ${goalText}`;
+
+      const utterance = new SpeechSynthesisUtterance(fullText);
+      utterance.rate = 1.0;
+      utterance.onend = () => updateReadAloudBtn(false);
+      utterance.onerror = () => updateReadAloudBtn(false);
+
+      updateReadAloudBtn(true);
+      window.speechSynthesis.speak(utterance);
+    }
+
+    readAloudBtn.addEventListener('click', toggleReadAloud);
+    window.addEventListener('beforeunload', stopReading);
 
     /* =====================================================================
        EVENT LISTENERS
