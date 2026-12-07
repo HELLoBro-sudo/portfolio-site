@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wolves Dev Quest — Interactive Interview Training</title>
+  <meta name="description" content="Boot.dev-style interactive web development quest covering WCAG 2.1 AA, accessible modals, defensive fetch(), responsive CSS, Git hotfixes, GA4/GTM QA, and behavioral prep." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #090d16;
+      --bg-1: #0f1624;
+      --bg-2: #161f33;
+      --bg-3: #1e2942;
+      --border: #26334d;
+      --border-strong: #374a6d;
+      --text-0: #f3f6fc;
+      --text-1: #b8c4db;
+      --text-2: #7f8ea8;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --green: #78be20;
+      --green-soft: rgba(120, 190, 32, 0.14);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.14);
+      --purple: #a78bfa;
+      --radius: 10px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Top HUD Bar */
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #236192, #78be20);
+      color: #061018;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.25rem 0.45rem;
+      border-radius: 6px;
+    }
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.3rem 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-1);
+    }
+    .stat-pill strong { color: var(--text-0); }
+    .stat-pill.gold strong { color: var(--gold); }
+    .stat-pill.green strong { color: var(--green); }
+
+    .xp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 150px;
+    }
+    .xp-bar {
+      width: 110px;
+      height: 8px;
+      background: var(--bg-3);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--green));
+      transition: width 0.4s ease;
+    }
+
+    .icon-btn {
+      background: var(--bg-2);
+      color: var(--text-1);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .icon-btn:hover {
+      border-color: var(--gold);
+      color: var(--text-0);
+    }
+
+    /* Main Workspace Grid */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: calc(100vh - 58px);
+    }
+
+    /* Sidebar Quest Map */
+    .sidebar {
+      background: var(--bg-1);
+      border-right: 1px solid var(--border);
+      padding: 1rem 0.85rem 2rem;
+      overflow-y: auto;
+      max-height: calc(100vh - 58px);
+      position: sticky;
+      top: 58px;
+    }
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      padding: 0 0.25rem;
+    }
+    .sidebar-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-2);
+    }
+    .chapter-group {
+      margin-bottom: 0.9rem;
+    }
+    .chapter-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.35rem 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .quest-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.5rem 0.6rem;
+      color: var(--text-1);
+      font-size: 0.83rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.2rem;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .quest-item:hover {
+      background: var(--bg-2);
+      color: var(--text-0);
+    }
+    .quest-item.active {
+      background: var(--bg-3);
+      border-color: var(--gold);
+      color: var(--text-0);
+      font-weight: 600;
+    }
+    .quest-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+    .quest-item.done .quest-dot {
+      background: var(--green);
+      border-color: var(--green);
+      color: #061018;
+      font-weight: 800;
+    }
+    .quest-item.active:not(.done) .quest-dot {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Split Lesson + Challenge Area */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.95fr) minmax(320px, 1.05fr);
+      gap: 0;
+      min-height: calc(100vh - 58px);
+    }
+    .lesson-pane {
+      padding: 1.4rem 1.5rem 2.5rem;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+    .challenge-pane {
+      padding: 1.4rem 1.5rem 2.5rem;
+      background: #0c111d;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .quest-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tag-chapter { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.25); }
+    .tag-xp { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.28); }
+    .tag-type { background: rgba(167, 139, 250, 0.14); color: var(--purple); border: 1px solid rgba(167, 139, 250, 0.25); }
+
+    h1.quest-title {
+      margin: 0 0 0.9rem;
+      font-size: 1.45rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .lesson-body {
+      color: var(--text-1);
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+    .lesson-body p { margin: 0 0 0.85rem; }
+    .lesson-body ul { margin: 0 0 0.9rem; padding-left: 1.2rem; }
+    .lesson-body li { margin-bottom: 0.4rem; }
+    .lesson-body code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: #fde68a;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    .lesson-body pre {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin: 0.75rem 0 1rem;
+    }
+    .lesson-body pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    .callout {
+      background: var(--bg-2);
+      border-left: 3px solid var(--green);
+      border-radius: 0 8px 8px 0;
+      padding: 0.75rem 0.95rem;
+      margin: 1rem 0;
+      font-size: 0.88rem;
+      color: var(--text-1);
+    }
+    .callout strong { color: var(--green); display: block; margin-bottom: 0.25rem; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; }
+
+    .quest-goal {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-top: 1rem;
+    }
+    .quest-goal h2 {
+      margin: 0 0 0.4rem;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+    .quest-goal p { margin: 0; font-size: 0.9rem; color: var(--text-0); }
+
+    .helper-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .helper-box {
+      margin-top: 0.75rem;
+      background: var(--bg-1);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.86rem;
+      color: var(--text-1);
+      display: none;
+    }
+    .helper-box.open { display: block; }
+    .helper-box pre {
+      margin: 0.5rem 0 0;
+      background: var(--bg-0);
+      padding: 0.7rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #a7f3d0;
+    }
+
+    /* Challenge Interactive Cards */
+    .panel-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel-head {
+      background: var(--bg-2);
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-1);
+    }
+    .code-editor {
+      width: 100%;
+      min-height: 250px;
+      background: #070b13;
+      color: #e2e8f0;
+      border: none;
+      padding: 0.95rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      resize: vertical;
+      tab-size: 2;
+      display: block;
+    }
+
+    /* Choice & Order Challenges */
+    .choice-list {
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .choice-btn {
+      text-align: left;
+      background: var(--bg-2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      color: var(--text-0);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .choice-btn:hover { border-color: var(--blue); background: var(--bg-3); }
+    .choice-btn.selected { border-color: var(--gold); background: rgba(245, 158, 11, 0.12); }
+    .choice-key {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--bg-0);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .order-item {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      font-size: 0.86rem;
+    }
+    .order-item code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #93c5fd;
+    }
+    .order-controls {
+      display: flex;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      background: var(--bg-0);
+      color: var(--text-1);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    .mini-btn:hover { border-color: var(--gold); color: var(--text-0); }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #090d16;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.2rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-next {
+      background: linear-gradient(135deg, var(--green), #4d9a14);
+      color: #061018;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.15rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-next:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Terminal Output */
+    .terminal {
+      background: #060910;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .terminal-body {
+      padding: 0.9rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      min-height: 120px;
+      color: var(--text-1);
+    }
+    .test-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .pass { color: var(--green); font-weight: 700; }
+    .fail { color: var(--red); font-weight: 700; }
+    .term-banner {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .term-banner.success { background: var(--green-soft); border: 1px solid rgba(120, 190, 32, 0.4); color: #d9f99d; }
+    .term-banner.error { background: var(--red-soft); border: 1px solid rgba(244, 63, 94, 0.4); color: #fecdd3; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.2rem;
+      right: 1.2rem;
+      background: var(--bg-2);
+      border: 1.5px solid var(--gold);
+      color: var(--text-0);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 60;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Mobile Drawer Toggle */
+    .mobile-map-btn { display: none; }
+
+    @media (max-width: 1060px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .lesson-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+    @media (max-width: 820px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .mobile-map-btn { display: inline-flex; }
+      .sidebar {
+        display: none;
+        position: fixed;
+        inset: 58px 0 0 0;
+        max-height: none;
+        z-index: 35;
+      }
+      .sidebar.open { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <div class="hud-left">
+      <button type="button" class="icon-btn mobile-map-btn" id="toggle-map-btn" aria-expanded="false">☰ Quests</button>
+      <div class="brand">
+        <span class="brand-badge">WDQ</span>
+        <span>Wolves Dev Quest</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill gold" title="Current Rank">
+        <span>RANK</span>
+        <strong id="rank-label">Rookie Dev</strong>
+      </div>
+      <div class="stat-pill green">
+        <span id="xp-text">0 XP</span>
+        <div class="xp-bar" aria-hidden="true"><div class="xp-fill" id="xp-fill"></div></div>
+      </div>
+      <div class="stat-pill">
+        <span>DONE</span>
+        <strong id="progress-label">0/15</strong>
+      </div>
+      <button type="button" class="icon-btn" id="sound-btn" aria-pressed="true" title="Toggle synth sound effects">🔊 SFX</button>
+      <a href="./index.html" class="icon-btn" style="text-decoration:none;">← Portfolio</a>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Quest Curriculum">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Quest Map</span>
+        <button type="button" class="icon-btn" id="reset-btn" style="padding:0.2rem 0.45rem;font-size:0.68rem;">Reset</button>
+      </div>
+      <div id="quest-nav"></div>
+    </aside>
+
+    <main class="workspace" id="main-content">
+      <section class="lesson-pane" aria-label="Lesson Brief">
+        <div class="quest-meta">
+          <span class="tag tag-chapter" id="q-chapter">Chapter 1</span>
+          <span class="tag tag-type" id="q-type">Code</span>
+          <span class="tag tag-xp" id="q-xp">+100 XP</span>
+        </div>
+        <h1 class="quest-title" id="q-title">Loading quest...</h1>
+        <div class="lesson-body" id="q-lesson"></div>
+        <div class="quest-goal">
+          <h2>Quest Objective</h2>
+          <p id="q-objective"></p>
+        </div>
+        <div class="helper-row">
+          <button type="button" class="icon-btn" id="hint-btn">💡 Hint</button>
+          <button type="button" class="icon-btn" id="solution-btn">🔑 Model Answer</button>
+        </div>
+        <div class="helper-box" id="hint-box"></div>
+        <div class="helper-box" id="solution-box"></div>
+      </section>
+
+      <section class="challenge-pane" aria-label="Interactive Challenge">
+        <div class="panel-card" id="challenge-container"></div>
+
+        <div class="action-bar">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" id="run-btn">▶ Run &amp; Submit</button>
+            <button type="button" class="icon-btn" id="reset-code-btn">↺ Reset</button>
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="icon-btn" id="prev-btn">← Prev</button>
+            <button type="button" class="btn-next" id="next-btn">Next Quest →</button>
+          </div>
+        </div>
+
+        <div class="terminal">
+          <div class="panel-head">
+            <span>TEST RUNNER // TARGET CENTER QA</span>
+            <span id="term-status">READY</span>
+          </div>
+          <div class="terminal-body" id="terminal-body" aria-live="polite">
+            Run your solution to execute automated checks...
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       WOLVES DEV QUEST — CURRICULUM DATA (15 INTERACTIVE QUESTS)
+       ===================================================================== */
+    const QUESTS = [
+      // CHAPTER 1: ACCESSIBLE MODALS & FOCUS MANAGEMENT
+      {
+        id: 'modal-markup',
+        chapter: 'Ch 1: Accessible Modals',
+        title: '1.1 Semantic Dialog Markup',
+        type: 'code',
+        lang: 'HTML',
+        xp: 100,
+        lesson: `
+          <p>Before writing any JavaScript, an accessible modal starts with semantic ARIA attributes so screen readers announce it properly and know its title.</p>
+          <ul>
+            <li><code>role="dialog"</code> tells assistive tech this container is a dialog.</li>
+            <li><code>aria-modal="true"</code> signals that background content is inert while open.</li>
+            <li><code>aria-labelledby="modal-title"</code> links the dialog to its visible heading.</li>
+          </ul>
+          <div class="callout">
+            <strong>Why interviewers ask this</strong>
+            In your portfolio (<code>portfolio/index.html</code>), each case study opens in a native dialog. Knowing these 3 attributes cold shows real WCAG 2.1 Level AA fluency.
+          </div>
+        `,
+        objective: 'Add role="dialog", aria-modal="true", and aria-labelledby="modal-title" to the modal <div> below.',
+        starter: `<div id="case-modal">\n  <h3 id="modal-title">YoungLA High-Traffic Drops</h3>\n  <button id="modal-close-btn" type="button">ESC ✕</button>\n</div>`,
+        hint: 'Add all three attributes directly on the opening <div id="case-modal" ...> tag.',
+        solution: `<div id="case-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">\n  <h3 id="modal-title">YoungLA High-Traffic Drops</h3>\n  <button id="modal-close-btn" type="button">ESC ✕</button>\n</div>`,
+        tests: [
+          { name: 'Has role="dialog"', check: (code) => /role\s*=\s*["']dialog["']/i.test(code) },
+          { name: 'Has aria-modal="true"', check: (code) => /aria-modal\s*=\s*["']true["']/i.test(code) },
+          { name: 'Links heading with aria-labelledby="modal-title"', check: (code) => /aria-labelledby\s*=\s*["']modal-title["']/i.test(code) }
+        ]
+      },
+      {
+        id: 'modal-focus-restore',
+        chapter: 'Ch 1: Accessible Modals',
+        title: '1.2 Save & Restore Focus',
+        type: 'code',
+        lang: 'JavaScript',
+        xp: 120,
+        lesson: `
+          <p>When a keyboard user opens a modal and then closes it, their cursor shouldn't jump back to the top of the page. Your portfolio solves this in 3 steps:</p>
+          <ol>
+            <li>In <code>openModal(triggerEl)</code>, save <code>lastFocusedEl = triggerEl</code> and call <code>closeBtn.focus()</code>.</li>
+            <li>Lock background scroll with <code>body.modal-open</code>.</li>
+            <li>In <code>closeModal()</code>, restore focus by calling <code>lastFocusedEl.focus()</code>.</li>
+          </ol>
+          <div class="callout">
+            <strong>Interview soundbite</strong>
+            "My openModal function stores the trigger button in lastFocusedEl, moves focus into the dialog, and closeModal returns focus right back to that original button."
+          </div>
+        `,
+        objective: 'Complete openModal(triggerEl, closeBtn) and closeModal() so focus moves into closeBtn on open and restores to lastFocusedEl on close.',
+        starter: `let lastFocusedEl = null;\n\nfunction openModal(triggerEl, closeBtn) {\n  // 1. Save triggerEl into lastFocusedEl\n  // 2. Move focus to closeBtn\n}\n\nfunction closeModal() {\n  // 3. If lastFocusedEl exists, call .focus() on it\n}`,
+        hint: 'Use lastFocusedEl = triggerEl; closeBtn.focus(); inside openModal, and if (lastFocusedEl) lastFocusedEl.focus(); inside closeModal.',
+        solution: `let lastFocusedEl = null;\n\nfunction openModal(triggerEl, closeBtn) {\n  lastFocusedEl = triggerEl;\n  closeBtn.focus();\n}\n\nfunction closeModal() {\n  if (lastFocusedEl) {\n    lastFocusedEl.focus();\n  }\n}`,
+        runJsTest: (code) => {
+          const results = [];
+          try {
+            const fn = new Function(`${code}\nreturn { openModal, closeModal };`);
+            const api = fn();
+            let focused = null;
+            const trigger = { name: 'trigger', focus() { focused = 'trigger'; } };
+            const closeBtn = { name: 'closeBtn', focus() { focused = 'closeBtn'; } };
+            api.openModal(trigger, closeBtn);
+            results.push({ name: 'openModal moves focus to closeBtn', pass: focused === 'closeBtn' });
+            api.closeModal();
+            results.push({ name: 'closeModal restores focus to triggerEl', pass: focused === 'trigger' });
+          } catch (e) {
+            results.push({ name: 'Code compiles cleanly: ' + e.message, pass: false });
+          }
+          return results;
+        }
+      },
+      {
+        id: 'modal-focus-trap',
+        chapter: 'Ch 1: Accessible Modals',
+        title: '1.3 Focus Trap & Native Choice',
+        type: 'choice',
+        xp: 100,
+        lesson: `
+          <p>While a modal is open, pressing <code>Tab</code> on the last focusable element must wrap back to the first element (and <code>Shift+Tab</code> on the first wraps to the last). Pressing <code>Escape</code> closes it.</p>
+          <p>Why build this natively in Vanilla JS instead of pulling in a third-party modal library? Zero dependencies, fast page loads, and full control over keyboard/screen-reader behavior—while knowing that in larger production apps you can add the HTML <code>inert</code> attribute on background landmarks or use the native <code>&lt;dialog&gt;</code> element.</p>
+        `,
+        objective: 'Pick the interview answer that accurately explains both the focus trap and why you built it natively.',
+        choices: [
+          {
+            text: 'I used a third-party React modal library so I didn\'t have to worry about Tab keys or Escape handling.',
+            correct: false,
+            feedback: 'Red flag! Never claim a library handled it—you built it natively in Vanilla JS.'
+          },
+          {
+            text: 'A keydown listener closes on Escape and wraps Tab/Shift+Tab between the first and last focusable elements inside #case-modal. I built it natively for zero-dependency speed and full WCAG control, and in a larger production app I\'d also consider inert or native <dialog>.',
+            correct: true,
+            feedback: 'Spot on! Concise, technically accurate, and shows production awareness.'
+          },
+          {
+            text: 'I disabled the Tab key completely while the modal is open so keyboard users cannot leave the dialog.',
+            correct: false,
+            feedback: 'Disabling Tab breaks keyboard navigation—users need to tab between controls inside the modal!'
+          }
+        ],
+        hint: 'Look for the option that wraps Tab/Shift+Tab, closes on Escape, and mentions zero-dependency control + inert/<dialog>.',
+        solution: 'Option B: Explain the keydown Tab/Shift+Tab wrap, Escape close, zero-dependency control, and production awareness of inert / <dialog>.'
+      },
+
+      // CHAPTER 2: WCAG 2.1 LEVEL AA & POUR
+      {
+        id: 'wcag-pour',
+        chapter: 'Ch 2: WCAG 2.1 AA',
+        title: '2.1 Master the POUR Principles',
+        type: 'choice',
+        xp: 100,
+        lesson: `
+          <p><strong>POUR</strong> is the backbone of WCAG 2.1 Level AA:</p>
+          <ul>
+            <li><strong>Perceivable:</strong> Alt text, captions, and color contrast (<strong>4.5:1</strong> normal text, <strong>3:1</strong> large text/UI).</li>
+            <li><strong>Operable:</strong> Full keyboard access (<code>Tab</code>, <code>Enter</code>, <code>Escape</code>), native buttons/links, visible focus rings, skip links.</li>
+            <li><strong>Understandable:</strong> Explicit <code>&lt;label for&gt;</code>, clear inline error messages, logical <code>h1→h2→h3</code> headings.</li>
+            <li><strong>Robust:</strong> Valid semantic HTML5 and ARIA states tested with Lighthouse, axe DevTools, and keyboard walkthroughs.</li>
+          </ul>
+        `,
+        objective: 'Marketing sends a bright sky-blue hero banner with white text (1.8:1 contrast) and a clickable <div onclick="buy()">Buy Tickets</div>. Which combo fixes BOTH issues to WCAG 2.1 AA?',
+        choices: [
+          {
+            text: 'Add a dark CSS scrim (linear-gradient rgba(0,0,0,0.75)) behind the white text for 4.5:1+ contrast, and replace the <div> with a native <button type="button"> or <a href>.',
+            correct: true,
+            feedback: 'Exact WCAG 2.1 AA fix! Fixes Perceivable (1.4.3 Contrast) and Operable (2.1.1 Keyboard).'
+          },
+          {
+            text: 'Keep the <div onclick> and add title="Buy Tickets" so mouse users see a tooltip, and make the white text bold.',
+            correct: false,
+            feedback: 'Bold text alone will not rescue 1.8:1 contrast, and <div onclick> is still unreachable by Tab/Enter.'
+          },
+          {
+            text: 'Hide the text from screen readers with aria-hidden="true" so Lighthouse ignores the contrast warning.',
+            correct: false,
+            feedback: 'Never hide visible content to game an audit tool!'
+          }
+        ],
+        hint: 'Remember Lab 02 in your portfolio: dark CSS scrim + native semantic button/link.',
+        solution: 'Option A: Dark CSS scrim over bright hero imagery + native <button> or <a href>.'
+      },
+      {
+        id: 'wcag-form-fix',
+        chapter: 'Ch 2: WCAG 2.1 AA',
+        title: '2.2 Fix the Failing Ticket Form',
+        type: 'code',
+        lang: 'HTML',
+        xp: 120,
+        lesson: `
+          <p>Placeholder-only inputs fail WCAG because placeholders disappear as soon as a user types and often lack contrast. Non-semantic <code>&lt;div onclick&gt;</code> submit buttons fail keyboard operability.</p>
+          <p>Always pair every <code>&lt;input&gt;</code> with an explicit <code>&lt;label for="id"&gt;</code> and use a native <code>&lt;button type="submit"&gt;</code>.</p>
+        `,
+        objective: 'Fix the failing form below: add a <label for="fan-email"> paired to the input, and replace the <div onclick> with a native <button type="submit">.',
+        starter: `<form>\n  <!-- Add explicit label for fan-email -->\n  <input id="fan-email" type="email" placeholder="you@example.com" />\n  <div onclick="submitForm()">Join Presale</div>\n</form>`,
+        hint: 'Add <label for="fan-email">Email</label> above the input and change <div onclick="..."> to <button type="submit">Join Presale</button>.',
+        solution: `<form>\n  <label for="fan-email">Email Address</label>\n  <input id="fan-email" type="email" placeholder="you@example.com" />\n  <button type="submit">Join Presale</button>\n</form>`,
+        tests: [
+          { name: 'Has explicit <label for="fan-email">', check: (code) => /<label[^>]*for\s*=\s*["']fan-email["']/i.test(code) },
+          { name: 'Removes <div onclick>', check: (code) => !/<div[^>]*onclick/i.test(code) },
+          { name: 'Uses native <button type="submit">', check: (code) => /<button[^>]*type\s*=\s*["']submit["']/i.test(code) }
+        ]
+      },
+      {
+        id: 'wcag-inline-errors',
+        chapter: 'Ch 2: WCAG 2.1 AA',
+        title: '2.3 Accessible Inline Form Errors',
+        type: 'choice',
+        xp: 100,
+        lesson: `
+          <p>In your portfolio's contact form, you replaced jarring browser <code>alert()</code> popups with accessible inline validation:</p>
+          <ul>
+            <li><code>aria-invalid="true"</code> on the invalid input.</li>
+            <li><code>aria-describedby="email-error"</code> pointing to the error message element.</li>
+            <li><code>role="alert"</code> (or <code>aria-live="polite"</code>) on the inline error text, plus moving focus to the first invalid field on submit.</li>
+          </ul>
+        `,
+        objective: 'Which set of attributes properly wires an invalid input to its inline error message for screen readers?',
+        choices: [
+          {
+            text: 'alert("Invalid email") and changing the border color to red.',
+            correct: false,
+            feedback: 'Color alone fails WCAG (1.4.1 Use of Color) and alert() interrupts the flow.'
+          },
+          {
+            text: 'aria-invalid="true" and aria-describedby="email-error" on the input, paired with an inline <p id="email-error" role="alert">.',
+            correct: true,
+            feedback: 'Clean! Screen readers announce both the invalid state and the exact fix.'
+          },
+          {
+            text: 'placeholder="Error: invalid email" on the input.',
+            correct: false,
+            feedback: 'Placeholders are not announced as validation errors and disappear when typing.'
+          }
+        ],
+        hint: 'Match the pattern from your own contact form in portfolio/index.html.',
+        solution: 'Option B: aria-invalid="true", aria-describedby pointing to the error ID, and role="alert".'
+      },
+
+      // CHAPTER 3: DEFENSIVE JAVASCRIPT FETCH()
+      {
+        id: 'fetch-gotcha',
+        chapter: 'Ch 3: Defensive fetch()',
+        title: '3.1 The #1 fetch() Gotcha',
+        type: 'choice',
+        xp: 100,
+        lesson: `
+          <p>This is one of the most common Junior Web Developer interview questions in JavaScript:</p>
+          <p><strong><code>fetch()</code> ONLY rejects its Promise on network failures</strong> (offline, DNS failure, CORS block). If the server returns HTTP <code>404 Not Found</code> or <code>503 Service Unavailable</code> during a game-day traffic spike, <code>fetch()</code> <strong>resolves normally</strong> with <code>response.ok === false</code>!</p>
+        `,
+        objective: 'If a Target Center ticket API returns HTTP 503 during a playoff drop, what happens to await fetch(url)?',
+        choices: [
+          {
+            text: 'It automatically throws an error and jumps straight into the catch block.',
+            correct: false,
+            feedback: 'Classic trap! HTTP 404/500/503 do NOT reject fetch().'
+          },
+          {
+            text: 'It resolves normally with response.ok === false, so you must manually check if (!response.ok) throw new Error(...).',
+            correct: true,
+            feedback: 'Nailed it! Always guard with if (!response.ok).'
+          },
+          {
+            text: 'It retries 3 times automatically before returning null.',
+            correct: false,
+            feedback: 'Native fetch() does not auto-retry.'
+          }
+        ],
+        hint: 'Does fetch() reject on HTTP status codes or only on network errors?',
+        solution: 'Option B: fetch() resolves on HTTP 404/503 with response.ok === false, so check if (!response.ok) throw new Error(...).'
+      },
+      {
+        id: 'fetch-write-code',
+        chapter: 'Ch 3: Defensive fetch()',
+        title: '3.2 Write Defensive loadGameData()',
+        type: 'code',
+        lang: 'JavaScript',
+        xp: 150,
+        lesson: `
+          <p>Now write the actual defensive pattern! Your function receives a <code>fetcher</code> (mocked <code>fetch</code>) and a <code>url</code>:</p>
+          <ul>
+            <li>Wrap the call in <code>try / catch</code>.</li>
+            <li>Check <code>if (!res.ok) throw new Error('HTTP ' + res.status)</code>.</li>
+            <li>Return <code>{ ok: true, data }</code> on success.</li>
+            <li>In <code>catch</code>, return <code>{ ok: false, fallback: 'Unable to load live data.' }</code> so the UI degrades gracefully (and can announce it in an <code>aria-live="polite"</code> region).</li>
+          </ul>
+        `,
+        objective: 'Implement async function loadGameData(fetcher, url) so it handles 200 OK, 503 (!res.ok), and network rejections cleanly.',
+        starter: `async function loadGameData(fetcher, url) {\n  try {\n    const res = await fetcher(url);\n    // Check res.ok and throw if false\n    const data = await res.json();\n    return { ok: true, data };\n  } catch (err) {\n    // Return graceful fallback object\n  }\n}`,
+        hint: 'Add: if (!res.ok) throw new Error("HTTP " + res.status); inside try, and return { ok: false, fallback: "Unable to load live data." }; inside catch.',
+        solution: `async function loadGameData(fetcher, url) {\n  try {\n    const res = await fetcher(url);\n    if (!res.ok) throw new Error('HTTP ' + res.status);\n    const data = await res.json();\n    return { ok: true, data };\n  } catch (err) {\n    return { ok: false, fallback: 'Unable to load live data.' };\n  }\n}`,
+        runJsTest: async (code) => {
+          const results = [];
+          try {
+            const fn = new Function(`${code}\nreturn loadGameData;`);
+            const loadGameData = fn();
+
+            const r200 = await loadGameData(async () => ({ ok: true, status: 200, json: async () => ({ opponent: 'Nuggets' }) }), '/api');
+            results.push({ name: '200 OK returns { ok: true, data }', pass: r200 && r200.ok === true && r200.data?.opponent === 'Nuggets' });
+
+            const r503 = await loadGameData(async () => ({ ok: false, status: 503, json: async () => ({}) }), '/api');
+            results.push({ name: '503 (!res.ok) triggers catch & returns { ok: false, fallback }', pass: r503 && r503.ok === false && typeof r503.fallback === 'string' && r503.fallback.length > 0 });
+
+            const rNet = await loadGameData(async () => { throw new TypeError('Failed to fetch'); }, '/api');
+            results.push({ name: 'Network error returns { ok: false, fallback }', pass: rNet && rNet.ok === false && typeof rNet.fallback === 'string' });
+          } catch (e) {
+            results.push({ name: 'Code compiles cleanly: ' + e.message, pass: false });
+          }
+          return results;
+        }
+      },
+
+      // CHAPTER 4: RESPONSIVE CSS & 375PX MOBILE QA
+      {
+        id: 'css-fluid-grid',
+        chapter: 'Ch 4: Responsive CSS',
+        title: '4.1 Fluid Grid & Responsive Media',
+        type: 'code',
+        lang: 'CSS',
+        xp: 120,
+        lesson: `
+          <p>For marketing landing pages, layout belongs in CSS—never fixed pixel widths that break on a <code>375px</code> iPhone viewport.</p>
+          <ul>
+            <li>Fluid cards: <code>grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));</code></li>
+            <li>Fluid images: <code>img { max-width: 100%; height: auto; }</code></li>
+            <li>HTML prerequisite: <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</code></li>
+          </ul>
+        `,
+        objective: 'Update .promo-grid to use repeat(auto-fit, minmax(280px, 1fr)) and make img fluid with max-width: 100% and height: auto.',
+        starter: `.promo-grid {\n  display: grid;\n  grid-template-columns: 400px 400px 400px;\n  gap: 1rem;\n}\n\nimg {\n  width: 600px;\n}`,
+        hint: 'Replace 400px 400px 400px with repeat(auto-fit, minmax(280px, 1fr)) and replace width: 600px with max-width: 100%; height: auto;.',
+        solution: `.promo-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 1rem;\n}\n\nimg {\n  max-width: 100%;\n  height: auto;\n}`,
+        tests: [
+          { name: 'Uses repeat(auto-fit, minmax(280px, 1fr))', check: (code) => /repeat\s*\(\s*auto-fit\s*,\s*minmax\s*\(\s*280px\s*,\s*1fr\s*\)\s*\)/i.test(code) },
+          { name: 'Sets img max-width: 100%', check: (code) => /max-width\s*:\s*100%/i.test(code) },
+          { name: 'Sets img height: auto', check: (code) => /height\s*:\s*auto/i.test(code) }
+        ]
+      },
+      {
+        id: 'css-375-qa',
+        chapter: 'Ch 4: Responsive CSS',
+        title: '4.2 The 375px Mobile QA Check',
+        type: 'choice',
+        xp: 100,
+        lesson: `
+          <p>Before opening a PR for any landing page or nav update, test at <code>375px</code> width in Chrome DevTools Device Toolbar.</p>
+          <ul>
+            <li>Zero horizontal overflow: <code>document.documentElement.scrollWidth &lt;= window.innerWidth</code>.</li>
+            <li>Tap targets at least <code>44×44px</code> on mobile nav and CTAs.</li>
+            <li>Readable body text (≥ 14–16px) and no clipped buttons.</li>
+          </ul>
+        `,
+        objective: 'What is the fastest programmatic check in DevTools Console to confirm there is zero horizontal overflow at 375px?',
+        choices: [
+          {
+            text: 'document.documentElement.scrollWidth <= window.innerWidth',
+            correct: true,
+            feedback: 'Exact check! If scrollWidth is greater than innerWidth, something is overflowing horizontally.'
+          },
+          {
+            text: 'window.location.href.includes("mobile")',
+            correct: false,
+            feedback: 'Modern responsive sites use fluid CSS, not separate mobile URLs.'
+          },
+          {
+            text: 'document.body.style.zoom = "50%"',
+            correct: false,
+            feedback: 'Never shrink a page with zoom to hide overflow—fix the layout!'
+          }
+        ],
+        hint: 'Compare scrollWidth against innerWidth.',
+        solution: 'Option A: document.documentElement.scrollWidth <= window.innerWidth.'
+      },
+
+      // CHAPTER 5: GIT PR & GAME-DAY HOTFIX
+      {
+        id: 'git-hotfix-order',
+        chapter: 'Ch 5: Git & Hotfixes',
+        title: '5.1 Game-Day Hotfix Sequence',
+        type: 'order',
+        xp: 130,
+        lesson: `
+          <p><strong>Rule #1:</strong> Never push a hotfix directly to <code>main</code>—even on a game-day morning!</p>
+          <p>Always branch from an up-to-date <code>main</code>, keep the fix minimal, test at desktop + <code>375px</code>, push your hotfix branch, and open a clean PR with before/after screenshots for quick peer review.</p>
+        `,
+        objective: 'Arrange these 5 Git hotfix steps in the exact right order from start (top) to finish (bottom).',
+        items: [
+          { id: 'pull', text: 'git checkout main && git pull origin main' },
+          { id: 'branch', text: 'git checkout -b hotfix/mobile-nav-375px' },
+          { id: 'fix', text: 'Apply minimal CSS fix & verify at 375px in DevTools' },
+          { id: 'push', text: 'git add . && git commit -m "Fix 375px nav overflow" && git push -u origin hotfix/mobile-nav-375px' },
+          { id: 'pr', text: 'Open PR with root cause + 375px screenshots for peer review, then merge & verify live' }
+        ],
+        correctOrder: ['pull', 'branch', 'fix', 'push', 'pr'],
+        hint: 'Sync main first → create hotfix branch → fix & test → commit & push branch → open PR for review.',
+        solution: '1) Pull main → 2) Create hotfix branch → 3) Fix & test at 375px → 4) Commit & push branch → 5) Open PR for peer review & verify live.'
+      },
+
+      // CHAPTER 6: SEO, GA4/GTM & GAME-DAY BANNER SWAP
+      {
+        id: 'seo-audit',
+        chapter: 'Ch 6: SEO & Analytics',
+        title: '6.1 On-Page SEO Essentials',
+        type: 'code',
+        lang: 'HTML',
+        xp: 100,
+        lesson: `
+          <p>Every campaign landing page needs clean on-page SEO fundamentals before launch:</p>
+          <ul>
+            <li>Unique, descriptive <code>&lt;title&gt;</code> and <code>&lt;meta name="description"&gt;</code>.</li>
+            <li>Exactly <strong>one</strong> <code>&lt;h1&gt;</code> per page (with logical <code>h2</code>/<code>h3</code> subheadings).</li>
+            <li>Descriptive <code>alt</code> attributes on meaningful images.</li>
+          </ul>
+        `,
+        objective: 'Fix the landing page snippet: add a <meta name="description" ...>, keep only ONE <h1> (change the second one to <h2>), and add descriptive alt text to the <img>.',
+        starter: `<head>\n  <title>Timberwolves Playoff Tickets | Target Center</title>\n  <!-- Add meta description -->\n</head>\n<body>\n  <h1>2026 Playoff Tickets</h1>\n  <h1>Game 1 Schedule</h1>\n  <img src="target-center.jpg" />\n</body>`,
+        hint: 'Add <meta name="description" content="...">, change the second <h1> to <h2>, and add alt="..." to the <img>.',
+        solution: `<head>\n  <title>Timberwolves Playoff Tickets | Target Center</title>\n  <meta name="description" content="Get official Minnesota Timberwolves playoff tickets at Target Center." />\n</head>\n<body>\n  <h1>2026 Playoff Tickets</h1>\n  <h2>Game 1 Schedule</h2>\n  <img src="target-center.jpg" alt="Target Center arena before tip-off" />\n</body>`,
+        tests: [
+          { name: 'Includes <meta name="description">', check: (code) => /<meta[^>]*name\s*=\s*["']description["'][^>]*content\s*=\s*["'][^"']+["']/i.test(code) },
+          { name: 'Has exactly ONE <h1>', check: (code) => (code.match(/<h1\b/gi) || []).length === 1 },
+          { name: 'Image has descriptive alt attribute', check: (code) => /<img[^>]*alt\s*=\s*["'][^"']{4,}["']/i.test(code) }
+        ]
+      },
+      {
+        id: 'ga4-gtm-qa',
+        chapter: 'Ch 6: SEO & Analytics',
+        title: '6.2 GA4 / GTM Tracking QA Pipeline',
+        type: 'order',
+        xp: 130,
+        lesson: `
+          <p>Marketing relies on accurate click and conversion data on game days. Here is the exact 3-tool verification pipeline to mention in Question 3 of your mock interview:</p>
+          <ol>
+            <li>Preview on <strong>staging</strong> (with ad-blockers disabled).</li>
+            <li><strong>GTM Preview Mode (Tag Assistant):</strong> verify trigger &amp; dataLayer variables fire on banner click.</li>
+            <li><strong>GA4 DebugView:</strong> confirm the event &amp; parameters arrive in real time with no duplicates.</li>
+            <li><strong>Chrome DevTools → Network Tab:</strong> filter by <code>collect</code> or <code>gtag</code> and confirm <code>200</code> / <code>204</code> HTTP responses.</li>
+          </ol>
+        `,
+        objective: 'Put the game-day banner analytics QA workflow in the right order.',
+        items: [
+          { id: 'staging', text: 'Deploy banner swap to staging & check CTA URL / UTM params (ad-blocker off)' },
+          { id: 'gtm', text: 'Open GTM Preview Mode (Tag Assistant) & verify click trigger + dataLayer variables' },
+          { id: 'debug', text: 'Check GA4 DebugView to confirm real-time event arrival with zero duplicates' },
+          { id: 'network', text: 'Inspect Chrome DevTools Network tab (filter collect/gtag) for 200/204 responses' }
+        ],
+        correctOrder: ['staging', 'gtm', 'debug', 'network'],
+        hint: 'Staging + UTMs first → GTM Preview → GA4 DebugView → DevTools Network tab.',
+        solution: '1) Staging & UTMs → 2) GTM Preview Mode → 3) GA4 DebugView → 4) DevTools Network tab (collect/gtag 200/204).'
+      },
+
+      // CHAPTER 7: FINAL BOSS — BEHAVIORAL & GUARDRAILS
+      {
+        id: 'boss-gap-framing',
+        chapter: 'Ch 7: Final Boss',
+        title: '7.1 Boss Battle: Framing 2025–Present',
+        type: 'choice',
+        xp: 150,
+        lesson: `
+          <p>Remember your Round 1 Q1 feedback (2/5): your local roots and honesty were strong, but hedging words like <em>"kind of," "tinkering,"</em> or <em>"I don't have concrete experience"</em> undercut your real production track record.</p>
+          <p>Anchor confidently on what you actually shipped: <strong>YoungLA</strong> (50K–75K concurrent drop traffic, nav redesign, GTM/GA4), <strong>BLVD Frames</strong> (Fittingbox VTO via custom HTML/CSS/JS + Shopify Metafields), <strong>GoPure</strong> (Webflow landing pages &amp; Stripe flows), plus your <strong>portfolio WCAG &amp; JS labs</strong>.</p>
+        `,
+        objective: 'The hiring manager asks how you stayed sharp since relocating to Robbinsdale in 2025. Pick the 5/5 answer.',
+        choices: [
+          {
+            text: 'Honestly I don\'t have concrete experience recently—I\'ve just been kind of tinkering with code as a hobby while helping my family.',
+            correct: false,
+            feedback: 'Avoid self-undercutting hedges! You have years of real production web work plus active independent builds.'
+          },
+          {
+            text: 'After relocating to Minneapolis with family, I supported our family construction operations and scheduling while coding independently—building a zero-dependency WCAG 2.1 AA portfolio with live fetch() and accessibility labs. It pulled me right back toward the high-traffic web builds I loved at YoungLA (50K–75K drop traffic), BLVD Frames, and GoPure.',
+            correct: true,
+            feedback: '5/5! 100% honest, zero hedges, concrete metrics, and directly connects to Timberwolves game-day web work.'
+          },
+          {
+            text: 'I was the Lead Software Architect at my family\'s construction company managing a microservices team.',
+            correct: false,
+            feedback: 'Violates the Strict Honesty Policy! Never fabricate titles or production experience.'
+          }
+        ],
+        hint: 'Honest about family operations + confident about independent builds + anchored on YoungLA/BLVD/GoPure.',
+        solution: 'Option B: Honest 2025–Present framing with zero hedges, concrete portfolio work, and real past production builds.'
+      },
+      {
+        id: 'boss-guardrails',
+        chapter: 'Ch 7: Final Boss',
+        title: '7.2 Boss Battle: Credentials & Team Fit',
+        type: 'choice',
+        xp: 150,
+        lesson: `
+          <p>Final guardrail check before you step into the interview:</p>
+          <ul>
+            <li><strong>Own your credentials:</strong> Speak proudly about your completed <strong>Google UX Design Professional Certificate</strong> and <strong>A.S. in Computer &amp; Networking Technology</strong>.</li>
+            <li><strong>Be clear on prod vs. studied:</strong> Direct about production stack (HTML/CSS/JS, Shopify Liquid, Webflow, WordPress, GA4/GTM) vs. studied/practiced (React, Next.js, Tailwind, PHP/MySQL).</li>
+            <li><strong>Team enthusiasm:</strong> Frame honestly as a lifelong NBA fan excited to support your new home city's teams (Timberwolves &amp; Lynx).</li>
+          </ul>
+        `,
+        objective: 'Pick the response that passes every messaging and honesty guardrail.',
+        choices: [
+          {
+            text: 'The Google UX Certificate was just a small online course, nothing big, and the Timberwolves are my second favorite team so I\'d love to help out.',
+            correct: false,
+            feedback: 'Two guardrail slips! Never downplay completed credentials and never call them a "second favorite team."'
+          },
+          {
+            text: 'My Google UX Design Certificate sharpened how I approach usability and WCAG 2.1 AA accessibility alongside my hands-on HTML/CSS/JS and GA4/GTM background. As a lifelong NBA fan now living in Minneapolis, I\'m genuinely excited to bring high-traffic reliability to my new home city\'s Timberwolves and Lynx marketing team.',
+            correct: true,
+            feedback: 'CHAMPIONSHIP ANSWER! Passes every honesty and messaging guardrail with flying colors.'
+          },
+          {
+            text: 'I have 5 years of enterprise React and Next.js production experience at Fortune 500 sports teams.',
+            correct: false,
+            feedback: 'Violates Strict Honesty Policy—always distinguish production stack from studied/practiced tools.'
+          }
+        ],
+        hint: 'Own the Google UX cert confidently + frame as a lifelong NBA fan excited for your new home city\'s teams.',
+        solution: 'Option B: Confident on Google UX cert, truthful on stack, and framed around supporting your new home city\'s teams.'
+      }
+    ];
+
+    /* =====================================================================
+       STATE & PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEY = 'wolves-dev-quest-v1';
+    let state = loadState();
+    let currentIdx = Math.min(state.lastIdx || 0, QUESTS.length - 1);
+    let selectedChoice = null;
+    let currentOrder = [];
+    let soundOn = true;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { completed: {}, xp: 0, lastIdx: 0 };
+    }
+
+    function saveState() {
+      state.lastIdx = currentIdx;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function getRank(xp) {
+      if (xp >= 1500) return 'Game-Day All-Star';
+      if (xp >= 1100) return 'Starting 5 Dev';
+      if (xp >= 700)  return 'Sixth Man Coder';
+      if (xp >= 350)  return 'Rotation Dev';
+      return 'Rookie Dev';
+    }
+
+    /* Simple Web Audio Synth Chime */
+    function playTone(ok) {
+      if (!soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = ok ? [523.25, 659.25, 783.99] : [220, 185];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = ok ? 'triangle' : 'sawtooth';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08);
+          osc.stop(ctx.currentTime + i * 0.08 + 0.19);
+        });
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    /* =====================================================================
+       RENDERING
+       ===================================================================== */
+    function renderHud() {
+      const totalXp = QUESTS.reduce((sum, q) => sum + q.xp, 0);
+      const doneCount = Object.keys(state.completed).length;
+      document.getElementById('xp-text').textContent = `${state.xp} XP`;
+      document.getElementById('xp-fill').style.width = `${Math.min(100, Math.round((state.xp / totalXp) * 100))}%`;
+      document.getElementById('rank-label').textContent = getRank(state.xp);
+      document.getElementById('progress-label').textContent = `${doneCount}/${QUESTS.length}`;
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('quest-nav');
+      nav.innerHTML = '';
+      const chapters = [];
+      QUESTS.forEach((q, idx) => {
+        let group = chapters.find((c) => c.name === q.chapter);
+        if (!group) {
+          group = { name: q.chapter, items: [] };
+          chapters.push(group);
+        }
+        group.items.push({ q, idx });
+      });
+
+      chapters.forEach((ch) => {
+        const div = document.createElement('div');
+        div.className = 'chapter-group';
+        const doneInCh = ch.items.filter((x) => state.completed[x.q.id]).length;
+        div.innerHTML = `<div class="chapter-label"><span>${ch.name}</span><span>${doneInCh}/${ch.items.length}</span></div>`;
+
+        ch.items.forEach(({ q, idx }) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isDone = !!state.completed[q.id];
+          btn.className = `quest-item${idx === currentIdx ? ' active' : ''}${isDone ? ' done' : ''}`;
+          btn.innerHTML = `<span class="quest-dot">${isDone ? '✓' : idx + 1}</span><span>${q.title}</span>`;
+          btn.addEventListener('click', () => {
+            currentIdx = idx;
+            saveState();
+            renderAll();
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('toggle-map-btn').setAttribute('aria-expanded', 'false');
+          });
+          div.appendChild(btn);
+        });
+        nav.appendChild(div);
+      });
+    }
+
+    function renderQuest() {
+      const q = QUESTS[currentIdx];
+      selectedChoice = null;
+
+      document.getElementById('q-chapter').textContent = q.chapter;
+      document.getElementById('q-type').textContent = q.type === 'code' ? `${q.lang} Challenge` : q.type === 'order' ? 'Workflow Order' : 'Scenario Check';
+      document.getElementById('q-xp').textContent = state.completed[q.id] ? `✓ +${q.xp} XP` : `+${q.xp} XP`;
+      document.getElementById('q-title').textContent = q.title;
+      document.getElementById('q-lesson').innerHTML = q.lesson;
+      document.getElementById('q-objective').textContent = q.objective;
+
+      const hintBox = document.getElementById('hint-box');
+      const solBox = document.getElementById('solution-box');
+      hintBox.classList.remove('open');
+      solBox.classList.remove('open');
+      hintBox.innerHTML = `<strong>Hint:</strong> ${escapeHtml(q.hint)}`;
+      solBox.innerHTML = `<strong>Model Answer:</strong><pre>${escapeHtml(q.solution)}</pre>`;
+
+      const container = document.getElementById('challenge-container');
+      container.innerHTML = '';
+
+      if (q.type === 'code') {
+        container.innerHTML = `
+          <div class="panel-head">
+            <span>EDITOR // ${q.lang.toUpperCase()}</span>
+            <span>Tab inserts 2 spaces</span>
+          </div>
+          <textarea class="code-editor" id="code-editor" spellcheck="false" aria-label="Code editor"></textarea>
+        `;
+        const ed = document.getElementById('code-editor');
+        ed.value = q.starter;
+        ed.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = ed.selectionStart;
+            const end = ed.selectionEnd;
+            ed.value = ed.value.substring(0, start) + '  ' + ed.value.substring(end);
+            ed.selectionStart = ed.selectionEnd = start + 2;
+          }
+        });
+      } else if (q.type === 'choice') {
+        const letters = ['A', 'B', 'C', 'D'];
+        container.innerHTML = `<div class="panel-head"><span>SCENARIO // SELECT THE BEST ANSWER</span><span>1 CHOICE</span></div><div class="choice-list" id="choice-list"></div>`;
+        const list = document.getElementById('choice-list');
+        q.choices.forEach((c, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.innerHTML = `<span class="choice-key">${letters[i]}</span><span>${escapeHtml(c.text)}</span>`;
+          btn.addEventListener('click', () => {
+            selectedChoice = i;
+            list.querySelectorAll('.choice-btn').forEach((b, bi) => b.classList.toggle('selected', bi === i));
+          });
+          list.appendChild(btn);
+        });
+      } else if (q.type === 'order') {
+        // Deterministically shuffle so it doesn't start already solved
+        currentOrder = [...q.items].reverse();
+        if (currentOrder.length > 2) {
+          const tmp = currentOrder[0];
+          currentOrder[0] = currentOrder[1];
+          currentOrder[1] = tmp;
+        }
+        renderOrderList();
+      }
+
+      document.getElementById('prev-btn').disabled = currentIdx === 0;
+      document.getElementById('next-btn').textContent = currentIdx === QUESTS.length - 1 ? 'Finish Map 🏆' : 'Next Quest →';
+      document.getElementById('term-status').textContent = state.completed[q.id] ? 'CLEARED ✓' : 'READY';
+      document.getElementById('terminal-body').innerHTML = state.completed[q.id]
+        ? `<div class="term-banner success">✓ Quest already cleared! You can re-run anytime to practice.</div>`
+        : 'Run your solution to execute automated checks...';
+    }
+
+    function renderOrderList() {
+      const container = document.getElementById('challenge-container');
+      container.innerHTML = `<div class="panel-head"><span>PIPELINE // USE ↑ ↓ TO ORDER STEPS</span><span>TOP = FIRST</span></div><div class="choice-list" id="order-list"></div>`;
+      const list = document.getElementById('order-list');
+      currentOrder.forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'order-item';
+        row.innerHTML = `
+          <div><strong style="color:var(--gold);font-family:var(--font-mono);margin-right:0.45rem;">${i + 1}.</strong><code>${escapeHtml(item.text)}</code></div>
+          <div class="order-controls">
+            <button type="button" class="mini-btn" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="mini-btn" aria-label="Move down" ${i === currentOrder.length - 1 ? 'disabled' : ''}>↓</button>
+          </div>
+        `;
+        const [upBtn, downBtn] = row.querySelectorAll('button');
+        upBtn.addEventListener('click', () => {
+          if (i === 0) return;
+          [currentOrder[i - 1], currentOrder[i]] = [currentOrder[i], currentOrder[i - 1]];
+          renderOrderList();
+        });
+        downBtn.addEventListener('click', () => {
+          if (i === currentOrder.length - 1) return;
+          [currentOrder[i + 1], currentOrder[i]] = [currentOrder[i], currentOrder[i + 1]];
+          renderOrderList();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* =====================================================================
+       TEST EXECUTION & XP REWARD
+       ===================================================================== */
+    async function runCurrentQuest() {
+      const q = QUESTS[currentIdx];
+      const term = document.getElementById('terminal-body');
+      const status = document.getElementById('term-status');
+      let results = [];
+      let extraMsg = '';
+
+      if (q.type === 'code') {
+        const code = document.getElementById('code-editor').value;
+        if (q.runJsTest) {
+          results = await q.runJsTest(code);
+        } else {
+          results = q.tests.map((t) => ({ name: t.name, pass: !!t.check(code) }));
+        }
+      } else if (q.type === 'choice') {
+        if (selectedChoice === null) {
+          term.innerHTML = `<div class="term-banner error">Select an option (A, B, or C) first!</div>`;
+          return;
+        }
+        const pick = q.choices[selectedChoice];
+        results = [{ name: pick.correct ? 'Best practice selected' : 'Try a stronger approach', pass: pick.correct }];
+        extraMsg = pick.feedback;
+      } else if (q.type === 'order') {
+        results = q.correctOrder.map((id, i) => ({
+          name: `Step ${i + 1} in correct position`,
+          pass: currentOrder[i] && currentOrder[i].id === id
+        }));
+      }
+
+      const allPassed = results.length > 0 && results.every((r) => r.pass);
+      status.textContent = allPassed ? 'ALL PASS ✓' : 'NEEDS FIX';
+
+      let html = results
+        .map((r) => `<div class="test-row"><span class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS ✓' : 'FAIL ✗'}</span><span>${escapeHtml(r.name)}</span></div>`)
+        .join('');
+
+      if (allPassed) {
+        playTone(true);
+        const alreadyDone = !!state.completed[q.id];
+        if (!alreadyDone) {
+          const oldRank = getRank(state.xp);
+          state.completed[q.id] = true;
+          state.xp += q.xp;
+          saveState();
+          const newRank = getRank(state.xp);
+          if (newRank !== oldRank) {
+            showToast(`🏆 LEVEL UP! New Rank: ${newRank}`);
+          } else {
+            showToast(`+${q.xp} XP earned! Quest cleared.`);
+          }
+          renderHud();
+          renderSidebar();
+          document.getElementById('q-xp').textContent = `✓ +${q.xp} XP`;
+        }
+        html += `<div class="term-banner success">${extraMsg ? escapeHtml(extraMsg) : '✓ All checks passed! Ready for the next quest.'}</div>`;
+      } else {
+        playTone(false);
+        html += `<div class="term-banner error">${extraMsg ? escapeHtml(extraMsg) : 'Some checks failed. Peek at 💡 Hint or adjust and re-run!'}</div>`;
+      }
+
+      term.innerHTML = html;
+    }
+
+    function renderAll() {
+      renderHud();
+      renderSidebar();
+      renderQuest();
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS
+       ===================================================================== */
+    document.getElementById('run-btn').addEventListener('click', runCurrentQuest);
+
+    document.getElementById('reset-code-btn').addEventListener('click', () => {
+      renderQuest();
+      showToast('Challenge reset.');
+    });
+
+    document.getElementById('hint-btn').addEventListener('click', () => {
+      document.getElementById('hint-box').classList.toggle('open');
+    });
+
+    document.getElementById('solution-btn').addEventListener('click', () => {
+      document.getElementById('solution-box').classList.toggle('open');
+    });
+
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      if (currentIdx > 0) {
+        currentIdx--;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById('next-btn').addEventListener('click', () => {
+      if (currentIdx < QUESTS.length - 1) {
+        currentIdx++;
+        saveState();
+        renderAll();
+      } else {
+        const done = Object.keys(state.completed).length;
+        showToast(done === QUESTS.length ? '🏆 100% Complete! You are Game-Day Ready!' : `Cleared ${done}/${QUESTS.length} quests — finish any remaining chapters!`);
+      }
+    });
+
+    document.getElementById('sound-btn').addEventListener('click', (e) => {
+      soundOn = !soundOn;
+      e.currentTarget.setAttribute('aria-pressed', String(soundOn));
+      e.currentTarget.textContent = soundOn ? '🔊 SFX' : '🔇 SFX';
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (!confirm('Reset all XP and quest progress?')) return;
+      state = { completed: {}, xp: 0, lastIdx: 0 };
+      currentIdx = 0;
+      saveState();
+      renderAll();
+      showToast('Progress reset to 0 XP.');
+    });
+
+    document.getElementById('toggle-map-btn').addEventListener('click', (e) => {
+      const sb = document.getElementById('sidebar');
+      const open = sb.classList.toggle('open');
+      e.currentTarget.setAttribute('aria-expanded', String(open));
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
